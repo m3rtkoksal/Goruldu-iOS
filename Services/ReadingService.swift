@@ -51,7 +51,7 @@ struct ReadingService: Sendable {
         let lines = Self.lines(from: saved.highlights)
         var request = URLRequest(url: base.appendingPathComponent("v1/reading"))
         request.httpMethod = "POST"
-        request.timeoutInterval = 60
+        request.timeoutInterval = 90
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let key = config.appKey { request.setValue(key, forHTTPHeaderField: "x-app-key") }
         request.httpBody = try JSONEncoder().encode(
