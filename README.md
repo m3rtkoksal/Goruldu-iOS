@@ -9,7 +9,7 @@ WhatsApp sohbet dışa aktarımını okuyup grubun "karnesini" çıkaran uygulam
 
 ## Gizlilik sözü
 
-Mesaj metinleri telefondan çıkmaz ve saklanmaz. Dosya bellekte okunur, karne hesaplanır, geriye yalnızca hesaplanan karne (`SavedReport`) JSON olarak kaydedilir. Yapay zeka dalgası için API'ye yalnızca isimler ve sayılar gider. WhatsApp'ın uygulamaya kopyaladığı dosya okunur okunmaz silinir.
+Sohbet dosyası telefondan çıkmaz ve saklanmaz. Dosya bellekte okunur, karne hesaplanır, geriye yalnızca hesaplanan karne (`SavedReport`) JSON olarak kaydedilir. Yapay zeka kartları için API'ye ancak kullanıcı izin verdikten sonra istek atılır (`AIConsentStore`): dalga için isimler, sayılar ve en çok geçen kelimeler; ücretli okuma için ayrıca karnede gösterilen en fazla 16 kısa mesaj satırı. WhatsApp'ın uygulamaya kopyaladığı dosya okunur okunmaz silinir.
 
 ## Çalıştırma
 
@@ -17,7 +17,7 @@ Mesaj metinleri telefondan çıkmaz ve saklanmaz. Dosya bellekte okunur, karne h
 2. `Goruldu` şemasını seç, bir iPhone simülatöründe çalıştır.
 3. "Sohbet yükle" ekranındaki **Örnek karneyi gör** ile uygulama içindeki örnek sohbet (`Resources/lise-tayfa.txt`, sentetik veri) denenebilir.
 
-Dalga kartının dolması için API'nin çalışıyor olması gerekir. Debug derlemesi simülatörden `http://localhost:5831` adresine bağlanır; [Goruldu-Api](https://github.com/m3rtkoksal/Goruldu-Api) reposunda `npm run start:dev` yeterli. API yoksa kart hata durumunu ve "Tekrar dene" düğmesini gösterir, sahte sonuç üretmez.
+Dalga kartının dolması için API'nin çalışıyor olması gerekir. Debug ve Release derlemeleri Render'daki yayınlanmış API'ye bağlanır. Yerel sunucuyla çalışmak için [Goruldu-Api](https://github.com/m3rtkoksal/Goruldu-Api) reposunda `npm run start:dev` çalıştırıp adresi `Local.xcconfig` içinde ez. API yoksa kart hata durumunu ve "Tekrar dene" düğmesini gösterir, sahte sonuç üretmez.
 
 ## Ayarlar
 
@@ -25,9 +25,9 @@ Ortama göre değişen değerler `Configuration/` altındaki xcconfig dosyaları
 
 | Değer | Nerede | Not |
 | --- | --- | --- |
-| `GORULDU_API_BASE_URL` | `Debug.xcconfig`, `Release.xcconfig` | Release'te boş. API yayına alınınca `Local.xcconfig` içinde verilir. |
+| `GORULDU_API_BASE_URL` | `Debug.xcconfig`, `Release.xcconfig` | İkisinde de Render'daki yayınlanmış API. Yerel sunucu için `Local.xcconfig` içinde ezilir. |
 | `GORULDU_APP_KEY` | `Local.xcconfig` | API'de `APP_KEY` tanımlıysa aynı değer. |
-| `GORULDU_PRIVACY_URL`, `GORULDU_TERMS_URL` | `Base.xcconfig` | Şu an `https://example.com/`. Yayından önce gerçek sayfalarla değişmeli. |
+| `GORULDU_PRIVACY_URL`, `GORULDU_TERMS_URL` | `Base.xcconfig` | `mika.technology` altındaki sayfalar. Kaynakları `Marketing/legal/` klasöründe; siteye yüklenmeden adresler 404 verir. |
 
 `Configuration/Local.xcconfig` repoya girmez. Örneği: `Configuration/Local.xcconfig.example`. Repo herkese açık olduğu için anahtar, sertifika ve benzeri hiçbir gizli dosya eklenmez.
 

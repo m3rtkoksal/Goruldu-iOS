@@ -18,12 +18,22 @@ struct RoastService: Sendable {
     var config: AppConfig = .current
     var session: URLSession = .shared
 
+    /// Wakes a sleeping server while the person is still picking a chat. Carries no data,
+    /// and a failure here is fine: the real request reports its own error.
+    func warmUp() async {
+        guard let base = config.apiBaseURL else { return }
+        var request = URLRequest(url: base.appendingPathComponent("health"))
+        request.timeoutInterval = 90
+        _ = try? await session.data(for: request)
+    }
+
     func roasts(for report: ChatReport, locale: String) async throws -> [Roast] {
         guard let base = config.apiBaseURL else { throw Failure.notConfigured }
         let people = Array(report.participants.prefix(Self.maxParticipants))
         var request = URLRequest(url: base.appendingPathComponent("v1/roasts"))
         request.httpMethod = "POST"
-        request.timeoutInterval = 20
+        // The server can be asleep; waking it takes close to a minute.
+        request.timeoutInterval = 75
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let key = config.appKey { request.setValue(key, forHTTPHeaderField: "x-app-key") }
         request.httpBody = try JSONEncoder().encode(Self.body(report: report, people: people, locale: locale))

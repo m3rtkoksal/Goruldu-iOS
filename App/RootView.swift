@@ -12,6 +12,7 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.28), value: model.current)
         .preferredColorScheme(usesLightSurface ? .light : .dark)
+        .task { await model.roastService.warmUp() }
     }
 
     @ViewBuilder private var screen: some View {

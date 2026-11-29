@@ -4,7 +4,7 @@ Bu dosya bu repoda kod yazan herkes (insan ya da ajan) içindir. Genel tanıtım
 
 ## Değişmez kurallar
 
-1. **Mesaj metni saklanmaz, gönderilmez, loglanmaz.** Kalıcı olarak yalnızca `SavedReport` yazılır. API'ye yalnızca `RoastService.body` içindeki alanlar (isimler ve sayılar) gider. Yeni bir alan eklemeden önce bu sözü bozup bozmadığına bak.
+1. **İzin verilmeden hiçbir şey gönderilmez; mesaj metni saklanmaz ve loglanmaz.** Kalıcı olarak yalnızca `SavedReport` yazılır. API'ye yalnızca `AIConsentStore` izni verildikten sonra istek atılır: dalga için `RoastService.body` içindeki alanlar (isimler, sayılar, en çok geçen kelimeler), ücretli okuma için ayrıca `ReadingService.lines` içindeki en fazla 16 kısa satır. Yeni bir alan eklersen `consent.text` metnini ve `Marketing/legal/goruldu-privacy.html` sayfasını da güncelle.
 2. **Repo herkese açık.** Anahtar, sertifika, `.p8`, `Local.xcconfig`, `GoogleService-Info.plist` ve benzeri hiçbir gizli dosya commit edilmez. Sahibi olmadığımız bir alan adı koda ya da ayarlara yazılmaz.
 3. **Karne kuralları tek kaynaktan gelir.** `Core/` içindeki motor, Goruldu-Api reposundaki `karne/reference/report.py` ile birebir aynı çıktıyı verir. Kural değişikliği önce orada yapılır, örnek dosyalar (`tests/CoreTests/Fixtures/`) oradan kopyalanır, sonra Swift ve Kotlin motorları güncellenir. `*.expected.json` dosyaları elle düzeltilmez.
 4. **Başarı taklit edilmez.** Ağ, mağaza ya da dosya hatası kullanıcıya gösterilir; yerine uydurma sonuç konmaz. Hata yutulmaz (`try?` yalnızca sonucu gerçekten önemsiz olan yerde ve yorumuyla).

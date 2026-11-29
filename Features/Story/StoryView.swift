@@ -14,8 +14,11 @@ struct StoryView: View {
     @State private var roastAttempt = 0
     @State private var roastTask: Task<Void, Never>?
     @State private var showsPaywall = false
+    @State private var asksConsent = false
     @State private var sharedCard: StoryCard?
     @State private var lastTurn = Date.distantPast
+
+    private var consent: AIConsentStore { AIConsentStore.shared }
 
     private var roastKey: String { "\(reportID.uuidString)-\(roastAttempt)-\(L10n.apiLocale)" }
 
@@ -97,9 +100,24 @@ struct StoryView: View {
         .accessibilityAction(named: Text(verbatim: L10n.tr("story.previous"))) {
             turn(-1, count: cards.count)
         }
-        .task(id: "\(premium.isPremium)-\(L10n.apiLocale)") {
+        .task(id: "\(premium.isPremium)-\(L10n.apiLocale)-\(consent.choice.rawValue)") {
             guard premium.isPremium else { return }
+            guard consent.isGranted else {
+                if consent.choice == .undecided { asksConsent = true }
+                return
+            }
             await loadReading(for: saved)
+        }
+        .alert(L10n.tr("consent.title"), isPresented: $asksConsent) {
+            Button(L10n.tr("consent.allow")) {
+                consent.choice = .granted
+                startRoastLoad()
+            }
+            Button(L10n.tr("consent.decline"), role: .cancel) {
+                consent.choice = .declined
+            }
+        } message: {
+            Text(verbatim: L10n.tr("consent.text"))
         }
         .fullScreenCover(isPresented: $showsPaywall) {
             PaywallView()
@@ -233,7 +251,8 @@ struct StoryView: View {
                 retry: {
                     roastState = .loading
                     roastAttempt += 1
-                }
+                },
+                allow: { asksConsent = true }
             )
         case .premiumGate:
             PremiumGateCard(theme: theme) { showsPaywall = true }
@@ -275,6 +294,12 @@ struct StoryView: View {
             if saved.roastLocale == locale { return }
         } else {
             roastState = .loading
+        }
+        // Names and counts are personal data: nothing is sent before the person allows it.
+        guard consent.isGranted else {
+            if !cacheFits { roastState = .needsConsent }
+            if consent.choice == .undecided { asksConsent = true }
+            return
         }
         let report = saved.report
         let edition = Self.roastEdition

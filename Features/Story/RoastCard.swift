@@ -6,6 +6,7 @@ struct RoastCard: View {
     let theme: StoryTheme
     let unlock: () -> Void
     let retry: () -> Void
+    let allow: () -> Void
 
     private static let nameColors = [Palette.lime, Palette.pink, Palette.tick, Palette.orange]
 
@@ -18,13 +19,19 @@ struct RoastCard: View {
                 .padding(.top, 12)
                 .accessibilityAddTraits(.isHeader)
             switch state {
+            case .needsConsent:
+                status(
+                    showsSpinner: false,
+                    text: L10n.tr("roast.consent"),
+                    button: StatusButton(title: L10n.tr("consent.allow"), symbol: Symbol.sparkles, action: allow)
+                )
             case .loading:
-                status(showsSpinner: true, text: L10n.tr("roast.loading"), showsRetry: false)
+                status(showsSpinner: true, text: L10n.tr("roast.loading"), button: nil)
             case .failed(let failure):
-                status(showsSpinner: false, text: message(for: failure), showsRetry: failure != .notConfigured)
+                status(showsSpinner: false, text: message(for: failure), button: failure != .notConfigured ? retryButton : nil)
             case .loaded(let roasts):
                 if roasts.isEmpty {
-                    status(showsSpinner: false, text: L10n.tr("roast.empty"), showsRetry: true)
+                    status(showsSpinner: false, text: L10n.tr("roast.empty"), button: retryButton)
                 } else {
                     lines(roasts)
                 }
@@ -88,7 +95,17 @@ struct RoastCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func status(showsSpinner: Bool, text: String, showsRetry: Bool) -> some View {
+    private struct StatusButton {
+        var title: String
+        var symbol: String
+        var action: () -> Void
+    }
+
+    private var retryButton: StatusButton {
+        StatusButton(title: L10n.tr("common.retry"), symbol: Symbol.retry, action: retry)
+    }
+
+    private func status(showsSpinner: Bool, text: String, button: StatusButton?) -> some View {
         VStack(spacing: 16) {
             Spacer(minLength: 0)
             if showsSpinner { Spinner(tint: Palette.lime) }
@@ -98,11 +115,11 @@ struct RoastCard: View {
                 .foregroundStyle(Palette.paper.opacity(0.8))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            if showsRetry {
-                Button(action: retry) {
+            if let button {
+                Button(action: button.action) {
                     HStack(spacing: 8) {
-                        Image(systemName: Symbol.retry).font(.system(size: 14, weight: .bold))
-                        Text(verbatim: L10n.tr("common.retry")).font(.ui(15, .bold))
+                        Image(systemName: button.symbol).font(.system(size: 14, weight: .bold))
+                        Text(verbatim: button.title).font(.ui(15, .bold))
                     }
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 20)

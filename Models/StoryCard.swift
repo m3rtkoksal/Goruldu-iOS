@@ -52,6 +52,8 @@ enum StoryCard: String, Hashable, CaseIterable, Identifiable, Sendable {
 
 /// State of the roast for one report.
 enum RoastState: Equatable, Sendable {
+    /// The person has not allowed the summary to be sent yet.
+    case needsConsent
     case loading
     case loaded([Roast])
     case failed(RoastService.Failure)
