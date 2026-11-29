@@ -970,6 +970,74 @@
         }
       }
     },
+    "consent.allow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin ver"
+          }
+        }
+      }
+    },
+    "consent.decline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi değil"
+          }
+        }
+      }
+    },
+    "consent.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The roast and reading cards are written by AI. For that, the chat title, names, counts and most used words are sent through our server to OpenAI. The Premium reading cards also send up to 16 short message lines shown in your report. None of it is stored; the rest of the chat stays on your phone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalga ve okuma kartlarını yapay zeka yazar. Bunun için sohbet başlığı, isimler, sayılar ve en çok geçen kelimeler sunucumuz üzerinden OpenAI'a gönderilir. Premium okuma kartlarında ayrıca karnede gösterilen en fazla 16 kısa mesaj satırı gider. Hiçbiri saklanmaz; sohbetin geri kalanı telefonunda kalır."
+          }
+        }
+      }
+    },
+    "consent.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission for the AI cards"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zeka kartları için izin"
+          }
+        }
+      }
+    },
     "cover.lead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1639,13 +1707,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The numbers are computed on your phone. Your messages never leave it; the AI roast only gets names and counts."
+            "value" : "The numbers are computed on your phone and your chat file stays on it. For the AI cards, only the summary you allow is sent."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sayılar telefonunda hesaplanır. Mesajların telefondan çıkmaz; yapay zeka dalgası için yalnızca isimler ve sayılar gönderilir."
+            "value" : "Sayılar telefonunda hesaplanır, sohbet dosyan telefonunda kalır. Yapay zeka kartları için yalnızca izin verdiğin özet gönderilir."
           }
         }
       }
@@ -2330,6 +2398,23 @@
         }
       }
     },
+    "roast.consent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The roast is written by AI. Nothing is sent until you allow it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalgayı yapay zeka yazar. Sen izin vermeden hiçbir şey gönderilmez."
+          }
+        }
+      }
+    },
     "roast.empty" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2615,6 +2700,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "—"
+          }
+        }
+      }
+    },
+    "settings.aiConsent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI cards"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zeka kartları"
           }
         }
       }
@@ -3095,57 +3197,6 @@
         }
       }
     },
-    "story.next" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next card"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki kart"
-          }
-        }
-      }
-    },
-    "story.page" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Page %1$@ of %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ sayfadan %1$@."
-          }
-        }
-      }
-    },
-    "story.previous" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous card"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki kart"
-          }
-        }
-      }
-    },
     "story.award" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3210,6 +3261,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu karne bulunamadı"
+          }
+        }
+      }
+    },
+    "story.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next card"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki kart"
+          }
+        }
+      }
+    },
+    "story.page" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %1$@ of %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ sayfadan %1$@."
+          }
+        }
+      }
+    },
+    "story.previous" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous card"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki kart"
           }
         }
       }

@@ -15,6 +15,7 @@ struct SettingsSheet: View {
     var body: some View {
         @Bindable var premium = premium
         @Bindable var language = LanguageStore.shared
+        let consent = AIConsentStore.shared
         NavigationStack {
             List {
                 Section {
@@ -45,6 +46,13 @@ struct SettingsSheet: View {
                     .disabled(isRestoring)
                 }
                 Section {
+                    Toggle(
+                        L10n.tr("settings.aiConsent"),
+                        isOn: Binding(
+                            get: { consent.isGranted },
+                            set: { consent.choice = $0 ? .granted : .declined }
+                        )
+                    )
                     if let url = config.privacyURL {
                         Button(L10n.tr("settings.privacy")) { openURL(url) }
                     }
@@ -52,7 +60,7 @@ struct SettingsSheet: View {
                         Button(L10n.tr("settings.terms")) { openURL(url) }
                     }
                 } footer: {
-                    Text(verbatim: L10n.tr("import.privacy"))
+                    Text(verbatim: L10n.tr("consent.text"))
                 }
                 Section {
                     Button(L10n.tr("settings.deleteAll"), role: .destructive) {
