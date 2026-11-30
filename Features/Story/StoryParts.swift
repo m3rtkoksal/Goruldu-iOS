@@ -84,6 +84,8 @@ struct MedalPodium: View {
 
     var slots: [Slot]
     var compact: Bool = false
+    /// The winner's step turns ink with the Ticks mark. Used where blush would vanish into the card.
+    var crowned: Bool = false
 
     var body: some View {
         let shown = Array(slots.prefix(3))
@@ -103,23 +105,31 @@ struct MedalPodium: View {
     }
 
     private func tile(_ slot: Slot) -> some View {
-        let fill = slot.place == 1 ? Palette.cardBlush : (slot.place == 2 ? Palette.cardMint : Palette.cardPeach)
+        let isCrown = crowned && slot.place == 1
+        let fill = isCrown ? Palette.ink : (slot.place == 1 ? Palette.cardBlush : (slot.place == 2 ? Palette.cardMint : Palette.cardPeach))
+        let ink = isCrown ? Palette.paper : Palette.ink
         let height: CGFloat = slot.place == 1 ? (compact ? 132 : 168) : (slot.place == 2 ? (compact ? 112 : 142) : (compact ? 96 : 124))
         return VStack(spacing: compact ? 4 : 6) {
-            Text(verbatim: "\(slot.place)")
-                .font(.ui(compact ? 12 : 13, .bold))
-                .foregroundStyle(Palette.ink)
-                .frame(width: compact ? 22 : 26, height: compact ? 22 : 26)
-                .background(Color.white, in: Circle())
+            if isCrown {
+                TicksIcon(size: compact ? 24 : 32)
+                    .foregroundStyle(Palette.lime)
+            } else {
+                Text(verbatim: "\(slot.place)")
+                    .font(.ui(compact ? 12 : 13, .bold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: compact ? 22 : 26, height: compact ? 22 : 26)
+                    .background(Color.white, in: Circle())
+            }
             Text(verbatim: slot.name)
                 .font(.ui(compact ? 12 : 13, .bold))
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(ink)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
             Text(verbatim: slot.value)
-                .font(.ui(compact ? 13 : 16, .bold))
-                .foregroundStyle(Palette.ink)
+                .font(isCrown ? .display(compact ? 16 : 21) : .ui(compact ? 13 : 16, .bold))
+                .tracking(isCrown ? -0.6 : 0)
+                .foregroundStyle(isCrown ? Palette.lime : Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }
