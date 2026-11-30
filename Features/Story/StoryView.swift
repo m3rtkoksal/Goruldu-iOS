@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// The report as swipeable story pages. Each card has its own color.
@@ -5,6 +6,7 @@ struct StoryView: View {
     @Environment(AppModel.self) private var model
     @Environment(ReportStore.self) private var reports
     @Environment(PremiumStore.self) private var premium
+    @Environment(\.requestReview) private var requestReview
 
     let reportID: UUID
 
@@ -87,6 +89,9 @@ struct StoryView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .animation(.easeOut(duration: 0.22), value: safeIndex)
+        .onChange(of: safeIndex) { _, reached in
+            askForReviewIfDue(index: reached, cards: cards)
+        }
         .onAppear { startRoastLoad() }
         .onChange(of: premium.isPremium) { _, unlocked in
             guard unlocked else { return }
@@ -136,6 +141,15 @@ struct StoryView: View {
                 reading: saved.reading
             )
         }
+    }
+
+    private func askForReviewIfDue(index: Int, cards: [StoryCard]) {
+        var hadError = false
+        if case .failed = roastState { hadError = true }
+        let prompt = ReviewPrompt()
+        guard prompt.shouldAsk(index: index, cards: cards, hadError: hadError) else { return }
+        prompt.markAsked()
+        requestReview()
     }
 
     private func turn(_ delta: Int, count: Int) {
