@@ -1,48 +1,125 @@
 import SwiftUI
 
+/// The end of the free report: the locked cards shown as a fanned stack in their own colours,
+/// the rest as chips, and one way forward.
 struct PremiumGateCard: View {
+    var viewer: String = ""
     let theme: StoryTheme
+    var compact = false
+    var rowLimit: Int?
     let unlock: () -> Void
 
-    private static let rows = [
-        "premium.gate.role", "premium.gate.vibe", "premium.gate.cast",
-        "premium.gate.moments", "premium.gate.archetypes", "premium.gate.cliques",
+    /// The three fanned cards, back left, back right, front.
+    private static let fanned: [(key: String, card: StoryCard)] = [
+        ("premium.gate.vibe", .vibe), ("premium.gate.cast", .cast), ("premium.gate.role", .role),
     ]
+    private static let chips = ["premium.gate.moments", "premium.gate.archetypes", "premium.gate.cliques"]
+
+    private var lockedCount: Int { Self.fanned.count + Self.chips.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Sticker(text: L10n.tr("premium.gate.count", Format.number(lockedCount)), background: theme.accent, foreground: theme.onAccent)
+                .padding(.top, 6)
+            Text(verbatim: L10n.tr("premium.gate.title"))
+                .displayStyle(compact ? 38 : 46, tracking: -0.045)
+                .lineLimit(3)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 18)
             Text(verbatim: L10n.tr("premium.gate.lead"))
-                .font(.ui(15))
+                .font(.ui(16))
+                .lineSpacing(4)
                 .foregroundStyle(theme.foreground.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 8) {
-                ForEach(Self.rows, id: \.self) { key in
-                    HStack {
+                .padding(.top, 12)
+            fan
+                .padding(.top, 18)
+            if rowLimit == nil || (rowLimit ?? 0) >= 5 {
+                HStack(spacing: 8) {
+                    ForEach(Self.chips, id: \.self) { key in
                         Text(verbatim: L10n.tr(key))
-                            .font(.ui(16, .bold))
-                        Spacer(minLength: 8)
-                        Image(systemName: Symbol.lock).font(.system(size: 14, weight: .bold)).foregroundStyle(theme.accent)
+                            .font(.ui(13, .bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Palette.ink2, in: Capsule())
                     }
-                    .padding(.horizontal, 14)
-                    .frame(height: 48)
-                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
+                .padding(.top, 8)
+                .accessibilityHidden(true)
             }
-            .padding(.top, 16)
             Spacer(minLength: 12)
             Button(action: unlock) {
-                HStack(spacing: 8) {
-                    Image(systemName: Symbol.lock).font(.system(size: 14, weight: .bold))
-                    Text(verbatim: L10n.tr("premium.gate.unlock")).font(.ui(16, .bold))
-                }
-                .foregroundStyle(theme.onAccent)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(theme.accent, in: Capsule())
+                Text(verbatim: L10n.tr("premium.gate.unlock"))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PrimaryButtonStyle(kind: .lime))
         }
         .foregroundStyle(theme.foreground)
+    }
+
+    /// Decorative: VoiceOver reads the names of every locked card instead.
+    private var fan: some View {
+        let height: CGFloat = compact ? 190 : 236
+        let front: CGFloat = compact ? 132 : 160
+        let side = front * 0.8
+        return ZStack {
+            mini(Self.fanned[0], width: side, height: side * 4 / 3)
+                .rotationEffect(.degrees(-11))
+                .offset(x: -front * 0.6, y: 16)
+            mini(Self.fanned[1], width: side, height: side * 4 / 3, labelTrailing: true)
+                .rotationEffect(.degrees(11))
+                .offset(x: front * 0.6, y: 12)
+            mini(Self.fanned[2], width: front, height: front * 4 / 3, front: true)
+                .compositingGroup()
+                .shadow(color: .black.opacity(0.5), radius: 20, x: 0, y: 18)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: (Self.fanned.map(\.key) + Self.chips).map { L10n.tr($0) }.joined(separator: ", ")))
+    }
+
+    /// `labelTrailing` keeps the right card's name clear of the front card that covers its left half.
+    private func mini(
+        _ item: (key: String, card: StoryCard), width: CGFloat, height: CGFloat,
+        front: Bool = false, labelTrailing: Bool = false
+    ) -> some View {
+        let look = StoryTheme.theme(for: item.card)
+        return VStack(alignment: labelTrailing ? .trailing : .leading, spacing: 0) {
+            Text(verbatim: L10n.tr(item.key))
+                .labelStyle(11, tracking: 0.06)
+                .foregroundStyle(look.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: labelTrailing ? .trailing : .leading)
+            Spacer(minLength: 0)
+            if front {
+                Image(systemName: Symbol.lock)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 52, height: 52)
+                    .background(Palette.paper, in: Circle())
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: 0)
+                if !viewer.isEmpty {
+                    Text(verbatim: L10n.tr("premium.gate.guess", viewer))
+                        .displayStyle(20, tracking: -0.04)
+                        .foregroundStyle(look.foreground)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                }
+            } else {
+                Capsule()
+                    .fill(look.foreground.opacity(0.18))
+                    .frame(width: width * 0.55, height: 10)
+            }
+        }
+        .padding(14)
+        .frame(width: width, height: height, alignment: .topLeading)
+        .background(look.background, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 }
 

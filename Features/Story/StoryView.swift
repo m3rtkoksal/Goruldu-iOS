@@ -57,25 +57,25 @@ struct StoryView: View {
                 chrome(report: report, cards: cards, theme: theme, index: safeIndex)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                ZStack {
-                    HStack(spacing: 0) {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { turn(-1, count: cards.count) }
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { turn(1, count: cards.count) }
+                // The page is laid over a fixed slot, so a tall card can never push the
+                // progress bar under the Dynamic Island or move the header between pages.
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(alignment: .topLeading) {
+                        fitted(card, report: report, cards: cards, theme: theme, compact: compact)
+                            .id(card)
+                            .transition(.asymmetric(
+                                insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                                removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
+                            ))
+                            .padding(.horizontal, 24)
+                            .padding(.top, compact ? 8 : 18)
                     }
-                    content(card, report: report, cards: cards, theme: theme, compact: compact)
-                        .id(card)
-                        .transition(.asymmetric(
-                            insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
-                            removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
-                        ))
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, compact ? 8 : 18)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    // Taps on text and rows turn the page too; buttons inside a card still win.
+                    .contentShape(Rectangle())
+                    .onTapGesture(coordinateSpace: .local) { location in
+                        turn(location.x < proxy.size.width / 2 ? -1 : 1, count: cards.count)
+                    }
                 footer(card: card, count: cards.count, theme: theme, index: safeIndex)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
@@ -99,6 +99,9 @@ struct StoryView: View {
             if let role = next.firstIndex(of: .role) { index = role }
         }
         .statusBarHidden(true)
+        // Story pages are posters with fixed display sizes, like the share images. Body text may
+        // grow a little, but past this size it would outgrow the headlines and the page.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityAction(named: Text(verbatim: L10n.tr("story.next"))) {
             turn(1, count: cards.count)
         }
@@ -173,6 +176,9 @@ struct StoryView: View {
             HStack(spacing: 10) {
                 Text(verbatim: Format.initials(report.title))
                     .font(.ui(12, .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, 4)
                     .foregroundStyle(theme.onAccent)
                     .frame(width: 34, height: 34)
                     .background(theme.accent, in: Circle())
@@ -205,50 +211,86 @@ struct StoryView: View {
 
     private func footer(card: StoryCard, count: Int, theme: StoryTheme, index: Int) -> some View {
         HStack {
-            Button {
-                sharedCard = card
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: Symbol.upload).font(.system(size: 14, weight: .bold))
-                    Text(verbatim: L10n.tr("story.share"))
-                        .font(.ui(15, .bold))
+            // The gate has its own unlock button; a second accent button there competes with it.
+            if card != .premiumGate {
+                Button {
+                    sharedCard = card
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: Symbol.upload).font(.system(size: 14, weight: .bold))
+                        Text(verbatim: L10n.tr("story.share"))
+                            .font(.ui(15, .bold))
+                    }
+                    .foregroundStyle(theme.onAccent)
+                    .padding(.horizontal, 18)
+                    .frame(height: 44)
+                    .background(theme.accent, in: Capsule())
                 }
-                .foregroundStyle(theme.onAccent)
-                .padding(.horizontal, 18)
-                .frame(height: 44)
-                .background(theme.accent, in: Capsule())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             Spacer()
-            Text(verbatim: "\(index + 1) / \(count)")
-                .font(.ui(13, .bold))
-                .monospacedDigit()
-                .foregroundStyle(theme.foreground.opacity(0.7))
+            if card == .cover {
+                HStack(spacing: 6) {
+                    Text(verbatim: L10n.tr("cover.tapHint"))
+                        .font(.ui(13, .bold))
+                    Image(systemName: Symbol.arrowRight).font(.system(size: 13, weight: .bold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(theme.foreground.opacity(0.84))
+                .frame(minHeight: 44)
                 .accessibilityLabel(Text(verbatim: L10n.tr("story.page", String(index + 1), String(count))))
+            } else {
+                Text(verbatim: "\(index + 1) / \(count)")
+                    .font(.ui(13, .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(theme.foreground.opacity(0.7))
+                    .frame(minHeight: 44)
+                    .accessibilityLabel(Text(verbatim: L10n.tr("story.page", String(index + 1), String(count))))
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 8)
     }
 
+    /// The page as it fits the slot: the whole ranking when there is room, fewer rows when not.
+    /// The last candidate is used even if it is still too tall.
+    private func fitted(_ card: StoryCard, report: ChatReport, cards: [StoryCard], theme: StoryTheme, compact: Bool) -> some View {
+        ViewThatFits(in: .vertical) {
+            content(card, report: report, cards: cards, theme: theme, compact: compact, rowLimit: nil)
+            content(card, report: report, cards: cards, theme: theme, compact: compact, rowLimit: 6)
+            content(card, report: report, cards: cards, theme: theme, compact: compact, rowLimit: 5)
+            content(card, report: report, cards: cards, theme: theme, compact: compact, rowLimit: 4)
+            content(card, report: report, cards: cards, theme: theme, compact: compact, rowLimit: 3)
+        }
+    }
+
     @ViewBuilder
-    private func content(_ card: StoryCard, report: ChatReport, cards: [StoryCard], theme: StoryTheme, compact: Bool) -> some View {
+    private func content(
+        _ card: StoryCard, report: ChatReport, cards: [StoryCard], theme: StoryTheme, compact: Bool, rowLimit: Int?
+    ) -> some View {
         let number = StoryCard.awardNumber(of: card, in: cards)
         let viewer = reports.report(id: reportID)?.viewer() ?? report.talker.name
         let highlights = reports.report(id: reportID)?.highlights
         let reading = reports.report(id: reportID)?.reading
         switch card {
         case .cover:
-            CoverCard(report: report, theme: theme, compact: compact)
+            CoverCard(report: report, theme: theme, compact: compact, rowLimit: rowLimit)
         case .talker:
-            TalkerCard(report: report, number: number, theme: theme, compact: compact, viewer: viewer)
+            TalkerCard(report: report, number: number, theme: theme, compact: compact, viewer: viewer, rowLimit: rowLimit)
         case .slowReplier:
             if let slow = report.slowReplier {
-                SlowReplierCard(report: report, slow: slow, number: number, theme: theme, compact: compact)
+                SlowReplierCard(
+                    report: report, slow: slow, number: number, theme: theme, compact: compact,
+                    viewer: viewer, rowLimit: rowLimit
+                )
             }
         case .nightOwl:
             if let owl = report.nightOwl {
-                NightOwlCard(report: report, owl: owl, number: number, theme: theme, compact: compact)
+                NightOwlCard(
+                    report: report, owl: owl, number: number, theme: theme, compact: compact,
+                    viewer: viewer, rowLimit: rowLimit
+                )
             }
         case .words:
             WordsCard(words: report.topWords, theme: theme, compact: compact)
@@ -269,7 +311,7 @@ struct StoryView: View {
                 allow: { asksConsent = true }
             )
         case .premiumGate:
-            PremiumGateCard(theme: theme) { showsPaywall = true }
+            PremiumGateCard(viewer: viewer, theme: theme, compact: compact, rowLimit: rowLimit) { showsPaywall = true }
         case .role:
             RoleCard(report: report, viewer: viewer, highlights: highlights, reading: reading, theme: theme)
         case .vibe:

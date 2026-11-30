@@ -6,20 +6,24 @@ struct SlowReplierCard: View {
     let number: String
     let theme: StoryTheme
     let compact: Bool
+    var viewer: String = ""
+    var rowLimit: Int?
 
     var body: some View {
-        if ReportBoard.fastest(report).isEmpty {
+        if ReplyRace.slowestFirst(report).isEmpty {
             poster
         } else {
             race
         }
     }
 
-    /// Reply times, fastest first. The podium is 2-1-3. The last strip is the slowest person.
+    /// The award as a ranking: slowest first, the winner crowned on the 2-1-3 podium, the list
+    /// carrying on from fourth place, and one sentence that names the quickest.
     private var race: some View {
-        let ranked = ReportBoard.fastest(report)
+        let ranked = ReplyRace.slowestFirst(report)
+        let rest = Array(ranked.enumerated().dropFirst(3))
         return VStack(alignment: .leading, spacing: 0) {
-            StoryHeadline(text: L10n.tr("fastest.eyebrow"), compact: compact)
+            StoryHeadline(text: L10n.tr("story.award", number, L10n.tr("award.slowReplier")), compact: compact)
             MedalPodium(
                 slots: ranked.prefix(3).enumerated().map { index, person in
                     MedalPodium.Slot(
@@ -28,47 +32,43 @@ struct SlowReplierCard: View {
                         value: person.avgReplyMinutes.map(Format.duration(minutes:)) ?? ""
                     )
                 },
-                compact: compact
+                compact: compact,
+                crowned: true
             )
             .padding(.top, 12)
-            VStack(spacing: 8) {
-                ForEach(Array(ranked.enumerated()), id: \.offset) { position, person in
-                    HStack(spacing: 8) {
-                        Text(verbatim: "#\(position + 1)")
-                            .font(.ui(14, .bold))
-                            .frame(width: 28, alignment: .leading)
-                        Text(verbatim: person.name)
-                            .font(.ui(15, .bold))
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(verbatim: person.avgReplyMinutes.map(Format.duration(minutes:)) ?? "")
-                            .font(.ui(15, .bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .padding(.horizontal, 12)
-                    .frame(height: compact ? 32 : 36)
-                    .background(theme.foreground.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
+            if !rest.isEmpty {
+                RankBoard(
+                    entries: rest.map { position, person in
+                        RankEntry(
+                            place: position + 1,
+                            name: person.name,
+                            value: person.avgReplyMinutes.map(Format.duration(minutes:)) ?? "",
+                            isYou: person.name == viewer
+                        )
+                    },
+                    limit: rowLimit.map { max(1, $0 - 3) },
+                    theme: theme,
+                    compact: compact
+                )
+                .padding(.top, 14)
             }
-            .padding(.top, 14)
             Spacer(minLength: 12)
-            HStack(spacing: 8) {
-                Text(verbatim: L10n.tr("award.slowReplier"))
-                    .font(.ui(14, .bold))
-                Spacer(minLength: 8)
-                Text(verbatim: slow.name)
-                    .font(.ui(15, .bold))
-                    .lineLimit(1)
-                Text(verbatim: Format.duration(minutes: slow.avgReplyMinutes))
-                    .font(.ui(15, .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+            if let quickest = ReplyRace.quickest(report), let minutes = quickest.avgReplyMinutes {
+                Callout(
+                    text: Emphasis.attributed(
+                        L10n.tr(
+                            "slow.race.note",
+                            Format.duration(minutes: slow.avgReplyMinutes),
+                            quickest.name,
+                            Format.duration(minutes: minutes)
+                        ),
+                        size: 15,
+                        strong: theme.foreground
+                    ),
+                    background: theme.foreground.opacity(0.1),
+                    foreground: theme.foreground
+                )
             }
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .background(theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .foregroundStyle(theme.onAccent)
         }
         .foregroundStyle(theme.foreground)
     }

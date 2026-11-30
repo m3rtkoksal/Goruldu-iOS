@@ -1,7 +1,8 @@
 import Photos
 import SwiftUI
 
-/// Exports every story card and hands them to the share sheet together.
+/// The whole deck as a swipeable row of story-shaped previews. Share sends the card in view;
+/// Save puts every card in Photos.
 struct ShareView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -16,6 +17,7 @@ struct ShareView: View {
     @State private var hidesNames = false
     @State private var export: Export = .rendering
     @State private var saveState: SaveState = .idle
+    @State private var current: Int?
 
     private enum Export: Equatable {
         case rendering
@@ -32,126 +34,150 @@ struct ShareView: View {
     }
 
     private var contents: [ShareContent] {
-        ShareContent.pages(
-            for: card, report: report, roasts: roasts, hideNames: hidesNames,
+        ShareContent.deck(
+            report: report, roasts: roasts, hideNames: hidesNames,
             premium: premium, viewerName: viewerName, highlights: highlights, reading: reading
         )
     }
 
+    private var index: Int {
+        min(max(current ?? 0, 0), max(contents.count - 1, 0))
+    }
+
     var body: some View {
+        let items = contents
         VStack(spacing: 0) {
             NavBar(
                 title: L10n.tr("story.share"),
                 leading: IconButton(symbol: Symbol.back, label: L10n.tr("common.back")) { dismiss() }
             )
-            if contents.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 14) {
-                        ForEach(contents, id: \.card) { item in
-                            preview(item, scale: previewScale, corner: 16)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 8)
-                }
-                .frame(maxHeight: .infinity)
-                Text(verbatim: L10n.tr("share.deck", String(contents.count)))
-                    .font(.ui(13, .semibold))
-                    .foregroundStyle(Palette.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
-            } else if let item = contents.first {
-                GeometryReader { proxy in
-                    let cardHeight = contents.first.map { ShareCardView.height(for: $0) } ?? ShareCardView.size.height
-                    let scale = min(proxy.size.height / cardHeight, proxy.size.width / ShareCardView.width) * 0.9
-                    ShareCardView(content: item)
-                        .clipShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
-                        .scaleEffect(max(0.1, scale))
-                        .rotationEffect(.degrees(-2))
-                        .shadow(color: Color.black.opacity(0.18), radius: 30, x: 0, y: 20)
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text(verbatim: item.spoken))
-                }
-                .padding(.vertical, 12)
-            }
+            .padding(.horizontal, 24)
 
-            Toggle(isOn: $hidesNames) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: L10n.tr("share.hide.title"))
-                        .font(.ui(15, .bold))
-                        .foregroundStyle(Palette.paper)
-                    Text(verbatim: L10n.tr("share.hide.hint", report.talker.name, Format.masked(report.talker.name)))
-                        .font(.ui(12.5))
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(2)
+            GeometryReader { proxy in
+                let boxHeight = max(200, min(proxy.size.height - 34, 560))
+                let boxWidth = boxHeight * 9 / 16
+                VStack(spacing: 16) {
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 14) {
+                            ForEach(Array(items.enumerated()), id: \.offset) { position, item in
+                                preview(item, width: boxWidth, height: boxHeight)
+                                    .id(position)
+                            }
+                        }
+                        .scrollTargetLayout()
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollTargetBehavior(.viewAligned)
+                    .scrollPosition(id: $current)
+                    .safeAreaPadding(.horizontal, max(0, (proxy.size.width - boxWidth) / 2))
+                    .frame(height: boxHeight)
+                    if items.count > 1 {
+                        dots(count: items.count)
+                    }
                 }
+                .frame(width: proxy.size.width, height: proxy.size.height)
             }
-            .tint(Palette.lime)
-            .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Palette.ink2, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
-            if let message = statusMessage {
-                Text(verbatim: message)
-                    .font(.ui(13, .semibold))
-                    .foregroundStyle(saveState == .saved ? Palette.lime : Palette.pink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
-            }
-
-            HStack(spacing: 10) {
-                shareButton
-                Button {
-                    save()
-                } label: {
-                    HStack(spacing: 8) {
-                        if saveState == .saving {
-                            Spinner(tint: Palette.paper)
-                        } else {
-                            Image(systemName: Symbol.download).font(.system(size: 16, weight: .bold))
-                            Text(verbatim: L10n.tr("share.save"))
-                        }
+            VStack(spacing: 0) {
+                Toggle(isOn: $hidesNames) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: L10n.tr("share.hide.title"))
+                            .font(.ui(15, .bold))
+                            .foregroundStyle(Palette.paper)
+                        Text(verbatim: L10n.tr("share.hide.hint", report.talker.name, Format.masked(report.talker.name)))
+                            .font(.ui(12.5))
+                            .foregroundStyle(Palette.muted)
+                            .lineLimit(2)
                     }
                 }
-                .buttonStyle(PrimaryButtonStyle(kind: .ghost))
-                .disabled(!isReady || saveState == .saving)
+                .tint(Palette.lime)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Palette.ink2, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                if let message = statusMessage {
+                    Text(verbatim: message)
+                        .font(.ui(13, .semibold))
+                        .foregroundStyle(saveState == .saved ? Palette.lime : Palette.pink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
+                }
+
+                HStack(spacing: 10) {
+                    shareButton(count: items.count)
+                    Button {
+                        save()
+                    } label: {
+                        HStack(spacing: 8) {
+                            if saveState == .saving {
+                                Spinner(tint: Palette.paper)
+                            } else {
+                                Image(systemName: Symbol.download).font(.system(size: 16, weight: .bold))
+                                Text(verbatim: items.count > 1
+                                    ? L10n.tr("share.saveAll", Format.number(items.count))
+                                    : L10n.tr("share.save"))
+                            }
+                        }
+                    }
+                    .buttonStyle(PrimaryButtonStyle(kind: .ghost))
+                    .disabled(!isReady || saveState == .saving)
+                }
+                .padding(.top, 14)
             }
-            .padding(.top, 14)
+            .padding(.horizontal, 24)
         }
-        .padding(.horizontal, 24)
         .padding(.top, 8)
         .padding(.bottom, 6)
         .background(Palette.ink.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .onAppear {
+            if current == nil { current = ShareContent.startIndex(of: card, in: items) }
+        }
         .task(id: hidesNames) { render() }
     }
 
-    private func preview(_ item: ShareContent, scale: CGFloat, corner: CGFloat) -> some View {
-            ShareCardView(content: item)
-            .scaleEffect(scale, anchor: .top)
-            .frame(
-                width: ShareCardView.width * scale,
-                height: ShareCardView.height(for: item) * scale,
-                alignment: .top
-            )
-            .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .clipped()
+    /// Every preview has the same 9:16 box; a taller image is scaled down inside it on its own colour.
+    private func preview(_ item: ShareContent, width: CGFloat, height: CGFloat) -> some View {
+        let natural = ShareCardView.canvasSize(for: item)
+        let scale = min(width / natural.width, height / natural.height)
+        return ShareCardView(content: item)
+            .frame(width: natural.width, height: natural.height)
+            .scaleEffect(scale)
+            .frame(width: natural.width * scale, height: natural.height * scale)
+            .frame(width: width, height: height)
+            .background(StoryTheme.theme(for: item.card).background)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .shadow(color: Color.black.opacity(0.45), radius: 20, x: 0, y: 14)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: item.spoken))
     }
 
-    @ViewBuilder private var shareButton: some View {
-        if case .ready(let urls) = export, !urls.isEmpty {
+    private func dots(count: Int) -> some View {
+        HStack(spacing: 6) {
+            ForEach(0..<count, id: \.self) { position in
+                Capsule()
+                    .fill(position == index ? Palette.lime : Palette.paper.opacity(0.3))
+                    .frame(width: position == index ? 18 : 6, height: 6)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: index)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: L10n.tr("story.page", String(index + 1), String(count))))
+    }
+
+    @ViewBuilder private func shareButton(count: Int) -> some View {
+        let label = count > 1 ? L10n.tr("share.current") : L10n.tr("story.share")
+        if case .ready(let urls) = export, urls.indices.contains(index) {
             ShareLink(
-                items: urls + [StoreLink.url],
+                items: [urls[index], StoreLink.url],
                 subject: Text(verbatim: "Görüldü"),
                 message: Text(verbatim: StoreLink.url.absoluteString)
             ) {
                 HStack(spacing: 8) {
                     Image(systemName: Symbol.upload).font(.system(size: 16, weight: .bold))
-                    Text(verbatim: L10n.tr("story.share"))
+                    Text(verbatim: label)
                 }
             }
             .buttonStyle(PrimaryButtonStyle(kind: .lime))
@@ -160,7 +186,7 @@ struct ShareView: View {
                 if export == .rendering {
                     Spinner(tint: Palette.ink)
                 } else {
-                    Text(verbatim: L10n.tr("story.share"))
+                    Text(verbatim: label)
                 }
             }
             .buttonStyle(PrimaryButtonStyle(kind: .lime))
@@ -183,7 +209,7 @@ struct ShareView: View {
         }
     }
 
-    /// Renders every card to a 1080 x 1920 PNG. The share sheet receives the whole set.
+    /// Renders every card to a PNG, three times the card's point size.
     private func render() {
         export = .rendering
         saveState = .idle
@@ -194,7 +220,7 @@ struct ShareView: View {
             }
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             var urls: [URL] = []
-            for (index, item) in contents.enumerated() {
+            for (position, item) in contents.enumerated() {
                 let renderer = ImageRenderer(content: ShareCardView(content: item))
                 renderer.scale = 3
                 renderer.proposedSize = ProposedViewSize(ShareCardView.canvasSize(for: item))
@@ -202,7 +228,7 @@ struct ShareView: View {
                     export = .failed
                     return
                 }
-                let url = folder.appendingPathComponent(String(format: "goruldu-%02d-%@.png", index + 1, item.card.rawValue))
+                let url = folder.appendingPathComponent(String(format: "goruldu-%02d-%@.png", position + 1, item.card.rawValue))
                 try data.write(to: url, options: .atomic)
                 urls.append(url)
             }
@@ -233,6 +259,4 @@ struct ShareView: View {
             }
         }
     }
-
-    private var previewScale: CGFloat { 0.34 }
 }

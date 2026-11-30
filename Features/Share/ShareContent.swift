@@ -41,24 +41,10 @@ struct ShareContent: Equatable {
             .joined(separator: ". ")
     }
 
-    /// The last story card shares the whole set. Every earlier card shares only itself.
-    static func pages(
-        for card: StoryCard, report: ChatReport, roasts: [Roast], hideNames: Bool,
-        premium: Bool = false, viewerName: String = "", highlights: ChatHighlights? = nil,
-        reading: ChatReading? = nil
-    ) -> [ShareContent] {
-        let shown = StoryCard.cards(for: report, premium: premium)
-        let single = make(
-            card: card, report: report, roasts: roasts, hideNames: hideNames,
-            premium: premium, viewerName: viewerName, highlights: highlights, reading: reading
-        )
-        guard card == .premiumGate || shown.last == card else { return [single] }
-        let all = deck(
-            report: report, roasts: roasts, hideNames: hideNames,
-            premium: card != .premiumGate && premium, viewerName: viewerName,
-            highlights: highlights, reading: reading
-        )
-        return all.isEmpty ? [single] : all
+    /// The share screen always holds the whole deck and opens on the card the person came from.
+    /// A card with no image of its own (the paywall gate, an empty roast) opens on the first.
+    static func startIndex(of card: StoryCard, in deck: [ShareContent]) -> Int {
+        deck.firstIndex { $0.card == card } ?? 0
     }
 
     /// One image per block on the results screen, in the same order, with the same rows.
@@ -69,7 +55,7 @@ struct ShareContent: Equatable {
         StoryCard.cards(for: report, premium: premium).compactMap { card in
             // Speed lives on the slow card. The talker card is its own story.
             if card == .premiumGate || card == .fastest { return nil }
-            if card == .slowReplier, ReportBoard.fastest(report).isEmpty { return nil }
+            if card == .slowReplier, ReplyRace.slowestFirst(report).isEmpty { return nil }
             if card == .nightOwl, ReportBoard.night(report).isEmpty { return nil }
             if card == .ceremony, ReportBoard.awards(report, premium: premium).isEmpty { return nil }
             if card == .moments, (highlights?.moments ?? []).isEmpty { return nil }
@@ -96,15 +82,17 @@ struct ShareContent: Equatable {
 
         switch card {
         case .slowReplier:
-            let ranked = ReportBoard.fastest(report)
+            // Same board as the story page: slowest first, the quickest in the strip below.
+            let ranked = ReplyRace.slowestFirst(report)
             if !ranked.isEmpty {
-                let slow = report.slowReplier
+                let quickest = ReplyRace.quickest(report)
+                let minutes = quickest?.avgReplyMinutes
                 return ShareContent(
                     card: card, group: group,
-                    label: L10n.tr("fastest.eyebrow"),
-                    name: slow.map { shown($0.name) } ?? "",
-                    stat: slow.map { Format.duration(minutes: $0.avgReplyMinutes) } ?? "",
-                    note: slow == nil ? "" : L10n.tr("award.slowReplier"),
+                    label: L10n.tr("award.slowReplier"),
+                    name: minutes == nil ? "" : quickest.map { shown($0.name) } ?? "",
+                    stat: minutes.map(Format.duration(minutes:)) ?? "",
+                    note: minutes == nil ? "" : L10n.tr("fastest.eyebrow"),
                     rows: rankRows(ranked, viewer: viewer, hideNames: hideNames) { person in
                         person.avgReplyMinutes.map(Format.duration(minutes:)) ?? ""
                     }

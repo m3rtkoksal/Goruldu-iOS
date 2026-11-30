@@ -43,16 +43,17 @@ final class StoryTests: XCTestCase {
         XCTAssertEqual(roast.note, "B. yazar, D. okumaz.")
     }
 
-    func testOnlyTheLastCardSharesTheWholeSet() throws {
+    func testShareOpensOnTheCardItCameFrom() throws {
         let report = try Fixture.report("lise-tayfa")
         let cards = StoryCard.cards(for: report)
         let roasts = [Roast(name: "Burak", line: "Bir satır.")]
-        let single = ShareContent.pages(for: .talker, report: report, roasts: roasts, hideNames: false)
-        XCTAssertEqual(single.map(\.card), [.talker])
-        let all = ShareContent.pages(for: cards.last ?? .premiumGate, report: report, roasts: roasts, hideNames: false)
-        XCTAssertEqual(all.map(\.card), cards.filter { $0 != .premiumGate && $0 != .fastest })
-        let withoutRoast = ShareContent.pages(for: .roast, report: report, roasts: [], hideNames: false)
-        XCTAssertEqual(withoutRoast.map(\.card), [.talker])
+        let deck = ShareContent.deck(report: report, roasts: roasts, hideNames: false)
+        XCTAssertEqual(deck.map(\.card), cards.filter { $0 != .premiumGate && $0 != .fastest })
+        XCTAssertEqual(ShareContent.startIndex(of: .slowReplier, in: deck), deck.firstIndex { $0.card == .slowReplier })
+        XCTAssertEqual(ShareContent.startIndex(of: .premiumGate, in: deck), 0)
+        let withoutRoast = ShareContent.deck(report: report, roasts: [], hideNames: false)
+        XCTAssertFalse(withoutRoast.contains { $0.card == .roast })
+        XCTAssertEqual(ShareContent.startIndex(of: .roast, in: withoutRoast), 0)
     }
 
     func testShareImagesUseTheSameListsAsTheScreen() throws {
@@ -76,9 +77,12 @@ final class StoryTests: XCTestCase {
         XCTAssertTrue(talkers.rows.contains { $0.name == "Zeynep" && $0.you })
 
         let speed = try XCTUnwrap(deck.first { $0.card == .slowReplier })
-        XCTAssertEqual(speed.rows.map(\.name), ReportBoard.fastest(report).map(\.name))
-        XCTAssertEqual(speed.rows.map(\.value), ReportBoard.fastest(report).map { Format.duration(minutes: $0.avgReplyMinutes ?? 0) })
-        XCTAssertEqual(speed.name, report.slowReplier?.name)
+        let slowest = ReplyRace.slowestFirst(report)
+        XCTAssertEqual(speed.label, L10n.tr("award.slowReplier"))
+        XCTAssertEqual(speed.rows.map(\.name), slowest.map(\.name))
+        XCTAssertEqual(speed.rows.map(\.value), slowest.map { Format.duration(minutes: $0.avgReplyMinutes ?? 0) })
+        XCTAssertEqual(speed.rows.first?.name, report.slowReplier?.name)
+        XCTAssertEqual(speed.name, ReplyRace.quickest(report)?.name)
 
         let night = try XCTUnwrap(deck.first { $0.card == .nightOwl })
         XCTAssertEqual(night.rows.map(\.name), ReportBoard.night(report).map(\.name))
@@ -107,5 +111,28 @@ final class StoryTests: XCTestCase {
         let content = ShareContent.make(card: .roast, report: report, roasts: [], hideNames: false)
         XCTAssertEqual(content.card, .talker)
         XCTAssertEqual(content.name, report.talker.name)
+    }
+
+    func testShortRankingKeepsTheViewer() {
+        let entries = (1...8).map { RankEntry(place: $0, name: "P\($0)", value: "", isYou: $0 == 7) }
+        XCTAssertEqual(RankBoard.visible(entries, limit: nil).count, 8)
+        XCTAssertEqual(RankBoard.visible(entries, limit: 8).count, 8)
+        XCTAssertEqual(RankBoard.visible(entries, limit: 4).map(\.place), [1, 2, 3, 7])
+        let viewerOnTop = (1...8).map { RankEntry(place: $0, name: "P\($0)", value: "", isYou: $0 == 2) }
+        XCTAssertEqual(RankBoard.visible(viewerOnTop, limit: 4).map(\.place), [1, 2, 3, 4])
+    }
+
+    func testLeftOnReadBoardCrownsTheAwardWinner() throws {
+        let report = try Fixture.report("lise-tayfa")
+        let ranked = ReplyRace.slowestFirst(report)
+        XCTAssertGreaterThanOrEqual(ranked.count, 2)
+        XCTAssertEqual(ranked.first?.name, report.slowReplier?.name)
+        XCTAssertNotEqual(ranked.first?.name, ReplyRace.quickest(report)?.name)
+        // Every numbered page shows its number, so the numbers run 01, 02, 03 without a gap.
+        let cards = StoryCard.cards(for: report)
+        XCTAssertEqual(
+            [StoryCard.talker, .slowReplier, .nightOwl].map { StoryCard.awardNumber(of: $0, in: cards) },
+            ["01", "02", "03"]
+        )
     }
 }
