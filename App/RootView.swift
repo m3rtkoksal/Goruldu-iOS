@@ -12,6 +12,9 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.28), value: model.current)
         .preferredColorScheme(usesLightSurface ? .light : .dark)
+        // Display type is fixed and body type follows Dynamic Type. Beyond this size body text
+        // grows larger than the headings above it and single-line labels stop fitting.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .task { await model.roastService.warmUp() }
     }
 

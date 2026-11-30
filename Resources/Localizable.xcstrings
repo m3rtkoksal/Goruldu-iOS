@@ -1106,6 +1106,40 @@
         }
       }
     },
+    "cover.tapHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to start"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokun, başlasın"
+          }
+        }
+      }
+    },
+    "cover.teaser" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In this report"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu karnede"
+          }
+        }
+      }
+    },
     "drama.empty" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2296,19 +2330,53 @@
         }
       }
     },
+    "premium.gate.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ more cards"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kart daha"
+          }
+        }
+      }
+    },
+    "premium.gate.guess" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which one is %1$@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hangisi?"
+          }
+        }
+      }
+    },
     "premium.gate.lead" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The free report ends here. These open with the subscription."
+            "value" : "Your role, the group's vibe and who sticks with whom are in these cards."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz karne burada biter. Bunlar abonelikle açılır."
+            "value" : "Senin rolün, grubun havası ve kimin kimle takıldığı bu kartlarda."
           }
         }
       }
@@ -2347,19 +2415,36 @@
         }
       }
     },
+    "premium.gate.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest of the report is locked"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karnenin devamı kilitli"
+          }
+        }
+      }
+    },
     "premium.gate.unlock" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the paid cards"
+            "value" : "Unlock the whole report"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretli kartları aç"
+            "value" : "Karnenin tamamını aç"
           }
         }
       }
@@ -2942,19 +3027,19 @@
         }
       }
     },
-    "share.deck" : {
+    "share.current" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All %1$@ cards go out together."
+            "value" : "Share this card"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ kartın hepsi birlikte gider."
+            "value" : "Bu kartı paylaş"
           }
         }
       }
@@ -3078,6 +3163,23 @@
         }
       }
     },
+    "share.saveAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %1$@ cards"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kartı kaydet"
+          }
+        }
+      }
+    },
     "share.saved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3193,6 +3295,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, geliyor musun?"
+          }
+        }
+      }
+    },
+    "slow.race.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask them something and the answer comes **%1$@** later on average. Fastest is **%2$@**: %3$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ona soru sorulunca ortalama **%1$@** sonra dönüyor. En hızlısı **%2$@**: %3$@."
           }
         }
       }

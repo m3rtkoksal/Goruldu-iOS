@@ -6,6 +6,8 @@ struct NightOwlCard: View {
     let number: String
     let theme: StoryTheme
     let compact: Bool
+    var viewer: String = ""
+    var rowLimit: Int?
 
     var body: some View {
         let ranked = ReportBoard.night(report)
@@ -19,24 +21,19 @@ struct NightOwlCard: View {
                     compact: compact
                 )
                 .padding(.top, 12)
-                VStack(spacing: 8) {
-                    ForEach(Array(ranked.enumerated()), id: \.offset) { position, person in
-                        HStack(spacing: 8) {
-                            Text(verbatim: "#\(position + 1)")
-                                .font(.ui(14, .bold))
-                                .frame(width: 28, alignment: .leading)
-                            Text(verbatim: person.name)
-                                .font(.ui(15, .bold))
-                                .lineLimit(1)
-                            Spacer(minLength: 8)
-                            Text(verbatim: Format.percent(person.nightPercent))
-                                .font(.ui(15, .bold))
-                        }
-                        .padding(.horizontal, 12)
-                        .frame(height: compact ? 30 : 34)
-                        .background(theme.foreground.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                }
+                RankBoard(
+                    entries: ranked.enumerated().map { position, person in
+                        RankEntry(
+                            place: position + 1,
+                            name: person.name,
+                            value: Format.percent(person.nightPercent),
+                            isYou: person.name == viewer
+                        )
+                    },
+                    limit: rowLimit,
+                    theme: theme,
+                    compact: compact
+                )
                 .padding(.top, 14)
             } else {
                 WinnerName(name: owl.name, size: compact ? 76 : 100)

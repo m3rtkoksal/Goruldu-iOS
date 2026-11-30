@@ -81,7 +81,7 @@ struct ShareCardView: View {
     private var heading: String? {
         switch content.card {
         case .talker: return L10n.tr("award.talker")
-        case .slowReplier: return L10n.tr("fastest.eyebrow")
+        case .slowReplier: return L10n.tr("award.slowReplier")
         case .nightOwl: return L10n.tr("award.nightOwl")
         case .words: return L10n.tr("words.eyebrow")
         case .ceremony, .roast, .cast, .moments, .archetypes, .cliques, .role, .vibe:
@@ -120,7 +120,7 @@ struct ShareCardView: View {
 
     @ViewBuilder private var podium: some View {
         if podiumSlots.count >= 2 {
-            MedalPodium(slots: podiumSlots, compact: true)
+            MedalPodium(slots: podiumSlots, compact: true, crowned: content.card == .slowReplier)
         }
     }
 
