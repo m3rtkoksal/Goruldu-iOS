@@ -75,3 +75,17 @@ ASO bu kategoride tek başına yetmez; rakipler indirme ve puanla önde. Asıl b
 ## Ölçüm
 
 İki hafta sonra aynı arama tablosu yeniden çekilir; App Store Connect'te "Ürün Sayfası Görüntüleme → İndirme" oranına bakılır.
+
+## 1.0.2 (5 Aralık 2026)
+
+Arama sırası (Türkiye, ilk 50): görüldü 2, kim çok yazıyor 3, mesaj sayacı 6, en çok yazan 1, sohbet analizi 25, chat analizi 29, mesaj analizi 43. "whatsapp istatistik" 1.0.1'de 17'den listeden çıktı: "whatsapp" anahtar kelimelerden çıkarılınca en çok aranan sorgular kaybedildi.
+
+| Alan | 1.0.1 | 1.0.2 |
+| --- | --- | --- |
+| Alt başlık | Grup istatistiği, en çok yazan | Kim çok yazar? Grup istatistik |
+| Anahtar kelimeler | wrapped,recap,sayaç,arkadaş,kim,yazıyor,cevap,süre,sıralama,karne,özet,kelime,gece,rapor,grubu,chat | whatsapp,analiz,wrapped,recap,sayacı,arkadaş,cevap,karne,yazıyor,yazan,chat,özet,rapor,sıralama |
+| İngilizce anahtar kelimeler | analyzer,…,texting | whatsapp,analyzer,…,texting |
+
+- **"whatsapp" geri eklendi.** 2.3.7 ret riski bilerek alındı; ret gelirse yalnızca bu kelime çıkarılıp yeniden gönderilir.
+- **"istatistik" ekli değil, yalın.** Apple Türkçe ekleri çözmüyor; "istatistiği" "grup istatistik" aramasına sayılmıyordu.
+- Açıklama ve tanıtım metni yeniden yazıldı: `docs/magaza-metni.md`.
