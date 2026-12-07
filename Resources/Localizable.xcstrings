@@ -3027,6 +3027,40 @@
         }
       }
     },
+    "share.cta.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search “Görüldü” on the App Store"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store'da “Görüldü” ara"
+          }
+        }
+      }
+    },
+    "share.cta.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who is it in your group?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizin grupta kim?"
+          }
+        }
+      }
+    },
     "share.current" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3125,6 +3159,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İsimleri gizle"
+          }
+        }
+      }
+    },
+    "share.invite.ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who is it in yours? Try it on your own group:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizin grupta kim? Kendi grubunuzu deneyin:"
+          }
+        }
+      }
+    },
+    "share.invite.lead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ chat just got its report card 👀"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ grubunun karnesi çıktı 👀"
           }
         }
       }

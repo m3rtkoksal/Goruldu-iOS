@@ -106,6 +106,26 @@ final class StoryTests: XCTestCase {
         XCTAssertTrue(cover.spoken.contains(StoreLink.url.absoluteString))
     }
 
+    func testShareMessageNamesTheWinnerAndLinksTheStore() throws {
+        let report = try Fixture.report("lise-tayfa")
+        let open = ShareContent.make(card: .talker, report: report, roasts: [], hideNames: false)
+        XCTAssertEqual(open.headline, "\(L10n.tr("award.talker")): Burak")
+        XCTAssertTrue(open.invite.contains(open.headline))
+        XCTAssertTrue(open.invite.hasSuffix(StoreLink.url.absoluteString))
+
+        let hidden = ShareContent.make(card: .talker, report: report, roasts: [], hideNames: true)
+        XCTAssertFalse(hidden.invite.contains("Burak"))
+
+        // The slow card's `name` is the quickest replier; the message names the slowest.
+        let slow = ShareContent.make(card: .slowReplier, report: report, roasts: [], hideNames: false)
+        XCTAssertEqual(slow.headline, "\(L10n.tr("award.slowReplier")): \(ReplyRace.slowestFirst(report)[0].name)")
+
+        let cover = ShareContent.make(card: .cover, report: report, roasts: [], hideNames: false)
+        XCTAssertEqual(cover.headline, "")
+        XCTAssertTrue(cover.invite.hasSuffix(StoreLink.url.absoluteString))
+        XCTAssertNotNil(ShareCardView.storeCode)
+    }
+
     func testShareFallsBackToTalkerWhenRoastIsMissing() throws {
         let report = try Fixture.report("lise-tayfa")
         let content = ShareContent.make(card: .roast, report: report, roasts: [], hideNames: false)

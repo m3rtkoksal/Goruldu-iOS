@@ -41,6 +41,30 @@ struct ShareContent: Equatable {
             .joined(separator: ". ")
     }
 
+    /// The card's result in one line, so the chat message makes sense before anyone opens the image.
+    var headline: String {
+        switch card {
+        case .talker, .slowReplier, .nightOwl:
+            // The ranked rows put the award winner first; `name` on the slow card is the quickest.
+            return rows.first.map { "\(label): \($0.name)" } ?? ""
+        case .words, .role, .vibe:
+            return name.isEmpty || label.isEmpty ? "" : "\(label): \(name)"
+        case .ceremony:
+            return stat.isEmpty || name.isEmpty ? "" : "\(stat): \(name)"
+        case .roast:
+            return note.isEmpty ? "" : "\(name): “\(note)”"
+        case .cover, .cast, .fastest, .moments, .archetypes, .cliques, .premiumGate:
+            return ""
+        }
+    }
+
+    /// The text sent next to the image. It asks the people who see it to try their own group.
+    var invite: String {
+        [L10n.tr("share.invite.lead", group), headline, L10n.tr("share.invite.ask"), StoreLink.url.absoluteString]
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+    }
+
     /// The share screen always holds the whole deck and opens on the card the person came from.
     /// A card with no image of its own (the paywall gate, an empty roast) opens on the first.
     static func startIndex(of card: StoryCard, in deck: [ShareContent]) -> Int {

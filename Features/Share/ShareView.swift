@@ -106,7 +106,7 @@ struct ShareView: View {
                 }
 
                 HStack(spacing: 10) {
-                    shareButton(count: items.count)
+                    shareButton(items)
                     Button {
                         save()
                     } label: {
@@ -167,13 +167,13 @@ struct ShareView: View {
         .accessibilityLabel(Text(verbatim: L10n.tr("story.page", String(index + 1), String(count))))
     }
 
-    @ViewBuilder private func shareButton(count: Int) -> some View {
-        let label = count > 1 ? L10n.tr("share.current") : L10n.tr("story.share")
-        if case .ready(let urls) = export, urls.indices.contains(index) {
+    @ViewBuilder private func shareButton(_ items: [ShareContent]) -> some View {
+        let label = items.count > 1 ? L10n.tr("share.current") : L10n.tr("story.share")
+        if case .ready(let urls) = export, urls.indices.contains(index), items.indices.contains(index) {
             ShareLink(
                 items: [urls[index], StoreLink.url],
                 subject: Text(verbatim: "Görüldü"),
-                message: Text(verbatim: StoreLink.url.absoluteString)
+                message: Text(verbatim: items[index].invite)
             ) {
                 HStack(spacing: 8) {
                     Image(systemName: Symbol.upload).font(.system(size: 16, weight: .bold))
