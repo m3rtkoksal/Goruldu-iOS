@@ -1,3 +1,4 @@
+import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 /// A share image in the same story colors as the screen, with the medal podium on ranking pages.
@@ -15,7 +16,7 @@ struct ShareCardView: View {
 
     /// Tall enough for the podium and every row. A short card stays a 9:16 story.
     static func height(for content: ShareContent) -> CGFloat {
-        var used: CGFloat = 160
+        var used: CGFloat = 200
         used += CGFloat(content.stats.count) * 52
         if content.rows.count >= 2, content.card != .cover { used += 150 }
         used += CGFloat(content.rows.count) * 40
@@ -226,15 +227,45 @@ struct ShareCardView: View {
         }
     }
 
+    /// Asks whoever sees the card to try their own group, with a code the phone camera opens.
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
-                TicksIcon(size: 18)
-                Text(verbatim: L10n.tr("share.mark"))
-                    .font(.ui(15, .bold))
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: L10n.tr("share.cta.title"))
+                    .font(.ui(18, .bold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                Text(verbatim: L10n.tr("share.cta.hint"))
+                    .font(.ui(12.5, .bold))
+                    .opacity(0.8)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                HStack(spacing: 6) {
+                    TicksIcon(size: 16)
+                    Text(verbatim: L10n.tr("share.mark"))
+                        .font(.ui(12, .bold))
+                        .lineLimit(1)
+                }
+                .padding(.top, 4)
             }
-            Text(verbatim: StoreLink.display)
-                .font(.ui(12, .bold))
+            Spacer(minLength: 0)
+            // Without a code the text above still says where to find the app.
+            if let code = Self.storeCode {
+                Image(decorative: code, scale: 1)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(width: 64, height: 64)
+                    .padding(5)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
         }
     }
+
+    static let storeCode: CGImage? = {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(StoreLink.url.absoluteString.utf8)
+        filter.correctionLevel = "M"
+        guard let image = filter.outputImage else { return nil }
+        return CIContext().createCGImage(image, from: image.extent)
+    }()
 }
