@@ -613,6 +613,23 @@
         }
       }
     },
+    "brand.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groupwrap"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüldü"
+          }
+        }
+      }
+    },
     "cast.eyebrow" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1809,7 +1826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick **Görüldü** from the list. We take it from there."
+            "value" : "Pick **Groupwrap** from the list. We take it from there."
           }
         },
         "tr" : {
@@ -3033,7 +3050,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search “Görüldü” on the App Store"
+            "value" : "Search “Groupwrap” on the App Store"
           }
         },
         "tr" : {
@@ -3203,7 +3220,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Made with Görüldü"
+            "value" : "Made with Groupwrap"
           }
         },
         "tr" : {

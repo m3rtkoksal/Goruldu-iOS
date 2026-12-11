@@ -172,7 +172,7 @@ struct ShareView: View {
         if case .ready(let urls) = export, urls.indices.contains(index), items.indices.contains(index) {
             ShareLink(
                 items: [urls[index], StoreLink.url],
-                subject: Text(verbatim: "Görüldü"),
+                subject: Text(verbatim: L10n.tr("brand.name")),
                 message: Text(verbatim: items[index].invite)
             ) {
                 HStack(spacing: 8) {
