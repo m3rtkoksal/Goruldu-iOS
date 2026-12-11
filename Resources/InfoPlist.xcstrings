@@ -7,7 +7,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüldü"
+            "value" : "Groupwrap"
           }
         },
         "tr" : {
@@ -36,7 +36,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüldü saves the cards you choose to your photo library."
+            "value" : "Groupwrap saves the cards you choose to your photo library."
           }
         },
         "tr" : {

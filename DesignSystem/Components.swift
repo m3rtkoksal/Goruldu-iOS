@@ -10,12 +10,12 @@ struct BrandMark: View {
                 .foregroundStyle(tone == .onDark ? Palette.ink : Palette.lime)
                 .frame(width: 30, height: 30)
                 .background(tone == .onDark ? Palette.lime : Palette.ink, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Text(verbatim: "Görüldü")
+            Text(verbatim: L10n.tr("brand.name"))
                 .displayStyle(20, tracking: -0.03)
                 .foregroundStyle(tone == .onDark ? Palette.paper : Palette.ink)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Görüldü"))
+        .accessibilityLabel(Text(verbatim: L10n.tr("brand.name")))
     }
 }
 
