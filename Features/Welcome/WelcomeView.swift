@@ -4,10 +4,24 @@ struct WelcomeView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        // Small phones get a smaller card fan so both buttons stay on screen.
+        ViewThatFits(in: .vertical) {
+            content(fanScale: 1)
+            content(fanScale: 0.8)
+            content(fanScale: 0.62)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .background(Palette.ink.ignoresSafeArea())
+    }
+
+    private func content(fanScale: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             fan
+                .scaleEffect(fanScale, anchor: .bottom)
                 .frame(maxWidth: .infinity)
-                .frame(height: 296)
+                .frame(height: 296 * fanScale)
                 .accessibilityHidden(true)
             Spacer(minLength: 12)
             BrandMark()
@@ -33,14 +47,13 @@ struct WelcomeView: View {
             }
             .buttonStyle(PrimaryButtonStyle(kind: .lime))
             .padding(.top, 24)
+            Button(L10n.tr("welcome.sample")) { model.startImport(.sample) }
+                .buttonStyle(PrimaryButtonStyle(kind: .ghost))
+                .padding(.top, 10)
             Button(L10n.tr("welcome.toHome")) { model.showHome() }
                 .buttonStyle(TextButtonStyle())
                 .padding(.top, 2)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
-        .background(Palette.ink.ignoresSafeArea())
     }
 
     private var fan: some View {

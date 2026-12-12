@@ -3775,6 +3775,23 @@
         }
       }
     },
+    "welcome.sample" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See a sample report"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnek karneyi gör"
+          }
+        }
+      }
+    },
     "welcome.title" : {
       "extractionState" : "manual",
       "localizations" : {
