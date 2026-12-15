@@ -89,3 +89,43 @@ Arama sırası (Türkiye, ilk 50): görüldü 2, kim çok yazıyor 3, mesaj saya
 - **"whatsapp" geri eklendi.** 2.3.7 ret riski bilerek alındı; ret gelirse yalnızca bu kelime çıkarılıp yeniden gönderilir.
 - **"istatistik" ekli değil, yalın.** Apple Türkçe ekleri çözmüyor; "istatistiği" "grup istatistik" aramasına sayılmıyordu.
 - Açıklama ve tanıtım metni yeniden yazıldı: `docs/magaza-metni.md`.
+
+## 1.0.5 (15 Aralık 2026)
+
+1.0.4 ile Türkiye dışındaki 175 ülkede ad "Groupwrap" oldu, yeni kullanıcı gelmedi. Üç sebep:
+
+- **Yurt dışı sayfası Türkçe ekran görüntüsü gösteriyor.** İngilizce set yoktu; yabancı kullanıcı ilk görselde uygulamanın ne yaptığını anlamıyor.
+- **Başlıkta aranan kelime yok.** "Groupwrap" kimsenin aradığı bir kelime değil; başlık ve alt başlık aramada en çok ağırlığı taşıyor.
+- **İngilizce (ABD) dili yok gibi görünüyor.** Metinler İngilizce (Birleşik Krallık) yazıldı. ABD mağazasının dil listesinde en-GB yok; en-US yoksa ABD sayfası büyük ihtimalle ana dili gösteriyor. App Store Connect'te kontrol edilmeli.
+
+ABD'de rakipler zayıf (Apple sayfaları, Kasım): WaRecap 15 puan, WhatStats 9 puan (2,8), Wrapp 5 puan. Tek güçlü rakip NARYA (272 puan, 4,2).
+
+### İngilizce (ABD), yeni dil olarak ekle
+
+| Alan | Değer | Uzunluk |
+| --- | --- | --- |
+| Ad | Groupwrap: Group Chat Wrapped | 29/30 |
+| Alt başlık | Chat Stats, Recap & Analyzer | 28/30 |
+| Anahtar kelimeler | whatsapp,analysis,2026,insights,texting,friends,message,counter,awards,roast,who,most,reply,report | 98/100 |
+
+Anahtar kelimelerde başlık ve alt başlıktaki kelimeler (group, chat, wrapped, stats, recap, analyzer) yok; Apple bunları zaten birleştiriyor. "2026" yıl sonu "wrapped 2026" aramaları için; Ocak'ta "2027" ile değiştirilir.
+
+Tanıtım metni ve açıklama: `docs/magaza-metni.md` içindeki İngilizce (Birleşik Krallık) metin, "Görüldü" yerine "Groupwrap" yazılarak. İngilizce (Birleşik Krallık) dilindeki ad, alt başlık ve anahtar kelimeler de aynı yapılabilir.
+
+### Türkçe
+
+Ad ve alt başlık aynı kalıyor ("en çok yazan" 1., "kim çok yazıyor" 3.). Anahtar kelimelerde "recap", "rapor", "özet" çıktı; "2026" ve "istatistikleri" girdi (Apple Türkçe ekleri eşleştirmiyor, "sohbet istatistikleri" ayrı arama):
+
+```
+whatsapp,analiz,wrapped,2026,sayacı,arkadaş,cevap,karne,yazıyor,yazan,chat,sıralama,istatistikleri
+```
+
+98/100.
+
+### İngilizce ekran görüntüleri
+
+`Marketing/app-store/shots.html?lang=en` aynı tasarımı İngilizce başlıklarla basar ("Your chat, wrapped.", "Motormouth.", "Left on read.", "An award for all.", "Night owl.", "Your top word."). Telefon ekranları için İngilizce simülatör çekimleri gerekir: `Marketing/app-store/screens/en/README.md`. Sonra `scripts/render-store-shots.sh` İngilizce seti `iphone-en/` ve `en/` klasörlerine basar. Kırpılan parçalar Türkçe ekran düzenine göre; İngilizce ekranda bir başlık iki satıra taşarsa o `.pop` öğesine `data-crop-en` eklenir.
+
+### Neler yeni sürüm ister
+
+Kod değişikliği yok. Ad, alt başlık, anahtar kelimeler ve ekran görüntüleri yalnızca yeni bir sürümle değişir: 1.0.5 sürümü açılır, aynı kodla build yüklenir. Tanıtım metni incelemesiz değişir.
