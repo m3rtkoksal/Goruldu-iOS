@@ -4,7 +4,9 @@
 <meta charset="utf-8" />
 <!--
   App Store screenshots. Drawn at 1320 wide; ?w=&h= zooms the stage to any iPhone size.
-  ?n=1..6 picks the shot. scripts/render-store-shots.sh renders every size with Chrome.
+  ?n=1..6 picks the shot. ?lang=en swaps every text for its data-en value and reads the
+  phone screens from screens/en/ (English simulator captures, same file names).
+  A .pop may carry data-crop-en when the English screen lays out differently. scripts/render-store-shots.sh renders every size with Chrome.
   Phone screens are real simulator captures in screens/ (sample chat, iPhone 17).
 -->
 <style>
@@ -89,8 +91,8 @@
 <section class="shot" id="s1" style="--bg: var(--lime); --fg: var(--ink); --tag-bg: var(--ink); --tag-fg: var(--lime);">
   <div class="ghost" style="font-size: 640px; right: -120px; top: 1040px;">2026</div>
   <div class="copy">
-    <h1>Sohbetinin<br><span class="tag">karnesi.</span></h1>
-    <p class="sub">WhatsApp’tan aktar. Karne telefonda çıkar.</p>
+    <h1 data-en='Your chat,<br><span class="tag">wrapped.</span>'>Sohbetinin<br><span class="tag">karnesi.</span></h1>
+    <p class="sub" data-en="Export from WhatsApp. Your stats are made on your phone.">WhatsApp’tan aktar. Karne telefonda çıkar.</p>
   </div>
   <div class="phone" data-src="screens/kapak.png" style="left: 330px; top: 960px; transform: rotate(-9deg);"></div>
   <div class="pop" data-src="screens/kapak.png" data-crop="525,1950,612,190" data-k="1.3" data-r="66" style="left: 36px; top: 1700px; transform: rotate(-8deg);"></div>
@@ -98,10 +100,10 @@
 
 <!-- 2 · Çenesi düşük -->
 <section class="shot" id="s2" hidden style="--bg: var(--ink); --fg: var(--paper); --tag-bg: var(--lime); --tag-fg: var(--ink); --ghost: rgba(200,247,81,0.22); --grain: 0.14;">
-  <div class="ghost" style="font-size: 900px; left: -60px; top: 760px;">%27</div>
+  <div class="ghost" data-en="27%" style="font-size: 900px; left: -60px; top: 760px;">%27</div>
   <div class="copy">
-    <h1>Çenesi<br><span class="tag">düşük.</span></h1>
-    <p class="sub">Grubun <b>%27</b>’sini Burak tek başına yazdı.</p>
+    <h1 data-en='Motor<br><span class="tag">mouth.</span>'>Çenesi<br><span class="tag">düşük.</span></h1>
+    <p class="sub" data-en="Burak wrote <b>27%</b> of the whole group chat.">Grubun <b>%27</b>’sini Burak tek başına yazdı.</p>
   </div>
   <div class="phone" data-src="screens/cenesi-dusuk.png" style="left: 380px; top: 1020px; transform: rotate(8deg);"></div>
   <div class="pop" data-src="screens/cenesi-dusuk.png" data-crop="441,855,333,500" data-k="1.25" data-r="70" style="left: 70px; top: 1260px; transform: rotate(-7deg);"></div>
@@ -110,23 +112,23 @@
 
 <!-- 3 · Görüldü Kralı -->
 <section class="shot" id="s3" hidden style="--bg: var(--pink); --fg: var(--ink); --tag-bg: var(--ink); --tag-fg: var(--pink);">
-  <div class="ghost" style="font-size: 700px; right: -260px; top: 1180px;">11 sa</div>
+  <div class="ghost" data-en="11 h" style="font-size: 700px; right: -260px; top: 1180px;">11 sa</div>
   <div class="copy">
-    <h1><span class="tag">Görüldü</span><br>Kralı.</h1>
-    <p class="sub">Soruya ortalama <b>11 saat 20 dakika</b> sonra dönüyor.</p>
+    <h1 data-en='<span class="tag">Left</span><br>on read.'><span class="tag">Görüldü</span><br>Kralı.</h1>
+    <p class="sub" data-en="Takes <b>11 hours 20 minutes</b> to answer a question, on average.">Soruya ortalama <b>11 saat 20 dakika</b> sonra dönüyor.</p>
   </div>
   <div class="phone" data-src="screens/goruldu-krali.png" style="left: 470px; top: 1060px; transform: rotate(-8deg);"></div>
   <div class="pop" data-src="screens/goruldu-krali.png" data-crop="435,855,336,500" data-k="1.3" data-r="72" style="left: 800px; top: 900px; transform: rotate(9deg);"></div>
   <div class="bubble" style="left: 56px; top: 1400px; background: var(--ink); color: var(--paper); transform: rotate(-4deg);">
-    Cumartesi geliyor musun?
+    <span data-en="You coming Saturday?">Cumartesi geliyor musun?</span>
     <small>14:02 <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M2 11 L8 17 L20 3 M14 17 L26 3" fill="none" stroke="#53BDEB" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></small>
   </div>
   <div class="wait" style="left: 110px; top: 1690px; transform: rotate(3deg); background: var(--pink);">
     <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#0B0B0F" stroke-width="2.6"/><path d="M12 7 V12 L15.5 14" fill="none" stroke="#0B0B0F" stroke-width="2.6" stroke-linecap="round"/></svg>
-    11 SAAT SONRA
+    <span data-en="11 HOURS LATER">11 SAAT SONRA</span>
   </div>
   <div class="bubble" style="left: 90px; top: 1860px; background: var(--paper); color: var(--ink); transform: rotate(5deg);">
-    olur <small style="display:inline; margin-left: 14px;">01:22</small>
+    <span data-en="sure">olur</span> <small style="display:inline; margin-left: 14px;">01:22</small>
   </div>
 </section>
 
@@ -134,8 +136,8 @@
 <section class="shot" id="s4" hidden style="--bg: var(--violet); --fg: #fff; --tag-bg: var(--lime); --tag-fg: var(--ink); --ghost: rgba(255,255,255,0.2);">
   <div class="ghost" style="font-size: 820px; left: -40px; top: 1180px;">12</div>
   <div class="copy">
-    <h1>Herkese<br><span class="tag">bir ödül.</span></h1>
-    <p class="sub">Plan Bozan’dan Caps Lock Canavarı’na, grubun gizli ödülleri.</p>
+    <h1 data-en='An award<br><span class="tag">for all.</span>'>Herkese<br><span class="tag">bir ödül.</span></h1>
+    <p class="sub" data-en="From Plan Breaker to Caps Lock Monster, the group’s secret awards.">Plan Bozan’dan Caps Lock Canavarı’na, grubun gizli ödülleri.</p>
   </div>
   <div class="phone" data-src="screens/odul-toreni.png" style="left: 400px; top: 1040px; transform: rotate(8deg);"></div>
   <div class="pop" data-src="screens/odul-toreni.png" data-crop="72,1068,1092,204" data-k="0.98" data-r="44" style="left: 48px; top: 1330px; transform: rotate(-6deg);"></div>
@@ -146,8 +148,8 @@
 <section class="shot" id="s5" hidden style="--bg: var(--paper); --fg: var(--ink); --tag-bg: var(--navy); --tag-fg: var(--paper); --ghost: rgba(27,31,94,0.14);">
   <div class="ghost" style="font-size: 600px; right: -140px; top: 1140px;">02:00</div>
   <div class="copy">
-    <h1>Gece<br><span class="tag">kuşu.</span></h1>
-    <p class="sub">Can’ın mesajlarının <b>%48</b>’i gece 00.00 ile 04.00 arası.</p>
+    <h1 data-en='Night<br><span class="tag">owl.</span>'>Gece<br><span class="tag">kuşu.</span></h1>
+    <p class="sub" data-en="<b>48%</b> of Can’s messages are sent between midnight and 4 am.">Can’ın mesajlarının <b>%48</b>’i gece 00.00 ile 04.00 arası.</p>
   </div>
   <div class="phone" data-src="screens/gece-kusu.png" style="left: 90px; top: 1060px; transform: rotate(-8deg);"></div>
   <div class="pop" data-src="screens/gece-kusu.png" data-crop="441,855,333,500" data-k="1.25" data-r="70" style="left: 860px; top: 900px; transform: rotate(8deg);"></div>
@@ -158,8 +160,8 @@
 <section class="shot" id="s6" hidden style="--bg: var(--orange); --fg: var(--ink); --tag-bg: var(--ink); --tag-fg: var(--orange);">
   <div class="ghost" style="font-size: 560px; left: -60px; top: 1180px;">kanka</div>
   <div class="copy">
-    <h1>En çok ne<br><span class="tag">dediniz?</span></h1>
-    <p class="sub">“kanka” bu yıl <b>1.035</b> kez yazıldı.</p>
+    <h1 data-en='Your top<br><span class="tag">word.</span>'>En çok ne<br><span class="tag">dediniz?</span></h1>
+    <p class="sub" data-en="“kanka” was typed <b>1,035</b> times this year.">“kanka” bu yıl <b>1.035</b> kez yazıldı.</p>
   </div>
   <div class="phone" data-src="screens/sozluk.png" style="left: 400px; top: 1040px; transform: rotate(7deg);"></div>
   <div class="pop" data-src="screens/sozluk.png" data-crop="441,855,333,500" data-k="1.25" data-r="70" style="left: 70px; top: 1240px; transform: rotate(-8deg);"></div>
@@ -170,6 +172,15 @@
 <script>
   const q = new URLSearchParams(location.search);
   const n = q.get("n") || "1";
+  const lang = q.get("lang") || "tr";
+  if (lang === "en") {
+    document.documentElement.lang = "en";
+    document.querySelectorAll("[data-en]").forEach((el) => { el.innerHTML = el.dataset.en; });
+    document.querySelectorAll(".phone, .pop").forEach((el) => {
+      el.dataset.src = el.dataset.src.replace("screens/", "screens/en/");
+      if (el.dataset.cropEn) el.dataset.crop = el.dataset.cropEn;
+    });
+  }
   const w = Number(q.get("w")) || 1320;
   const h = Number(q.get("h")) || 2868;
   const stage = document.getElementById("stage");
