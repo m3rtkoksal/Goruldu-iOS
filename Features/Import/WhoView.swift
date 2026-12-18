@@ -79,7 +79,7 @@ struct WhoView: View {
                 }
                 Spacer(minLength: 8)
                 Image(systemName: picked ? Symbol.check : "circle")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.badgeIcon(14, .bold))
                     .foregroundStyle(picked ? Palette.ink : Palette.ink.opacity(0.28))
                     .frame(width: 26, height: 26)
                     .background(picked ? Palette.lime : Color.clear, in: Circle())

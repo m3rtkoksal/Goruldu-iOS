@@ -42,7 +42,7 @@ struct WelcomeView: View {
             } label: {
                 HStack(spacing: 10) {
                     Text(verbatim: L10n.tr("welcome.cta"))
-                    Image(systemName: Symbol.arrowRight).font(.system(size: 17, weight: .bold))
+                    Image(systemName: Symbol.arrowRight).iconFont(17, .bold)
                 }
             }
             .buttonStyle(PrimaryButtonStyle(kind: .lime))

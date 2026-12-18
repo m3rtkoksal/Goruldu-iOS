@@ -17,18 +17,47 @@ enum Typeface {
     enum BodyWeight { case regular, medium, semibold, bold }
 }
 
+/// One type scale for the whole app. Display, body and icon sizes are written at the default
+/// text size and all follow Dynamic Type together, so a heading never ends up smaller than the
+/// text under it. Each screen caps how far the scale may grow with `dynamicTypeSize`.
 extension Font {
-    /// Display face. Sizes are fixed on purpose: story cards are posters, not reading text.
+    /// Display face. Grows with `.largeTitle`, a little slower than body text, so posters keep
+    /// their shape.
     static func display(_ size: CGFloat) -> Font {
-        .custom(Typeface.display, fixedSize: size)
+        .custom(Typeface.display, size: size, relativeTo: .largeTitle)
     }
 
     static func ui(_ size: CGFloat, _ weight: Typeface.BodyWeight = .regular) -> Font {
-        .custom(Typeface.body(weight), size: size)
+        .custom(Typeface.body(weight), size: size, relativeTo: .body)
+    }
+
+    /// A symbol drawn inside a badge or button of fixed size. It must not grow out of its frame.
+    static func badgeIcon(_ size: CGFloat, _ weight: Font.Weight) -> Font {
+        .system(size: size, weight: weight)
+    }
+}
+
+/// A symbol that sits next to text and grows with it.
+private struct IconFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: weight))
     }
 }
 
 extension View {
+    /// Symbol font for an icon beside text, on the same scale as `Font.ui`.
+    func iconFont(_ size: CGFloat, _ weight: Font.Weight) -> some View {
+        modifier(IconFont(size: size, weight: weight))
+    }
+
     /// Display text with the tight tracking used across the design.
     func displayStyle(_ size: CGFloat, tracking: CGFloat = -0.04) -> some View {
         font(.display(size).leading(.tight)).tracking(size * tracking)

@@ -77,7 +77,7 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.badgeIcon(17, .semibold))
                 .foregroundStyle(tone == .onDark ? Palette.paper : Palette.ink)
                 .frame(width: 40, height: 40)
                 .background(

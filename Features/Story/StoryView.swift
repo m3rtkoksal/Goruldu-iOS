@@ -99,8 +99,8 @@ struct StoryView: View {
             if let role = next.firstIndex(of: .role) { index = role }
         }
         .statusBarHidden(true)
-        // Story pages are posters with fixed display sizes, like the share images. Body text may
-        // grow a little, but past this size it would outgrow the headlines and the page.
+        // Story pages are posters. Display and body type grow together, but past this size the
+        // page would no longer fit the screen.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityAction(named: Text(verbatim: L10n.tr("story.next"))) {
             turn(1, count: cards.count)
@@ -198,7 +198,7 @@ struct StoryView: View {
                     model.showHome()
                 } label: {
                     Image(systemName: Symbol.close)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.badgeIcon(18, .semibold))
                         .foregroundStyle(theme.foreground)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -217,7 +217,7 @@ struct StoryView: View {
                     sharedCard = card
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: Symbol.upload).font(.system(size: 14, weight: .bold))
+                        Image(systemName: Symbol.upload).iconFont(14, .bold)
                         Text(verbatim: L10n.tr("story.share"))
                             .font(.ui(15, .bold))
                     }
@@ -233,7 +233,7 @@ struct StoryView: View {
                 HStack(spacing: 6) {
                     Text(verbatim: L10n.tr("cover.tapHint"))
                         .font(.ui(13, .bold))
-                    Image(systemName: Symbol.arrowRight).font(.system(size: 13, weight: .bold))
+                    Image(systemName: Symbol.arrowRight).iconFont(13, .bold)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(theme.foreground.opacity(0.84))

@@ -59,7 +59,7 @@ struct PrizeRow: View {
         let colors = AwardStyle.colors(kind)
         HStack(spacing: 12) {
             Image(systemName: AwardStyle.symbol(kind))
-                .font(.system(size: 19, weight: .semibold))
+                .font(.badgeIcon(19, .semibold))
                 .foregroundStyle(colors.foreground)
                 .frame(width: 46, height: 46)
                 .background(colors.background, in: RoundedRectangle(cornerRadius: 15, style: .continuous))

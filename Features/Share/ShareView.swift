@@ -114,7 +114,7 @@ struct ShareView: View {
                             if saveState == .saving {
                                 Spinner(tint: Palette.paper)
                             } else {
-                                Image(systemName: Symbol.download).font(.system(size: 16, weight: .bold))
+                                Image(systemName: Symbol.download).iconFont(16, .bold)
                                 Text(verbatim: items.count > 1
                                     ? L10n.tr("share.saveAll", Format.number(items.count))
                                     : L10n.tr("share.save"))
@@ -176,7 +176,7 @@ struct ShareView: View {
                 message: Text(verbatim: items[index].invite)
             ) {
                 HStack(spacing: 8) {
-                    Image(systemName: Symbol.upload).font(.system(size: 16, weight: .bold))
+                    Image(systemName: Symbol.upload).iconFont(16, .bold)
                     Text(verbatim: label)
                 }
             }

@@ -98,7 +98,7 @@ struct PremiumGateCard: View {
             Spacer(minLength: 0)
             if front {
                 Image(systemName: Symbol.lock)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.badgeIcon(20, .bold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 52, height: 52)
                     .background(Palette.paper, in: Circle())

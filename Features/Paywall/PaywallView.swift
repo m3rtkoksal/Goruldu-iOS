@@ -162,7 +162,7 @@ struct PaywallView: View {
                 .padding(.leading, 24)
                 .padding(.bottom, 10)
             Image(systemName: Symbol.lock)
-                .font(.system(size: 24, weight: .semibold))
+                .font(.badgeIcon(24, .semibold))
                 .foregroundStyle(Palette.ink)
                 .frame(width: 64, height: 64)
                 .background(Palette.paper, in: Circle())

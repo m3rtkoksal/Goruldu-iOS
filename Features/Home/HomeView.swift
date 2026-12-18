@@ -36,7 +36,7 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: reports.reports.isEmpty ? Symbol.upload : Symbol.plus)
-                        .font(.system(size: 17, weight: .bold))
+                        .iconFont(17, .bold)
                     Text(verbatim: L10n.tr(reports.reports.isEmpty ? "home.cta.first" : "home.cta.new"))
                 }
             }
@@ -164,7 +164,7 @@ private struct ReportTile: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
                     Image(systemName: report.participantCount == 2 ? Symbol.pair : Symbol.group)
-                        .font(.system(size: 12, weight: .bold))
+                        .iconFont(12, .bold)
                     Text(verbatim: kind)
                         .labelStyle(12, tracking: 0.06)
                         .lineLimit(1)
@@ -194,7 +194,7 @@ private struct ReportTile: View {
             .background(background, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Image(systemName: Symbol.arrowRight)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.badgeIcon(15, .bold))
                     .foregroundStyle(tone == .blue ? Palette.ink : Palette.paper)
                     .frame(width: 38, height: 38)
                     .background(tone == .blue ? Color.white : Palette.ink, in: Circle())

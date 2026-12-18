@@ -18,7 +18,7 @@ struct AnalyzingView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: Symbol.group).font(.system(size: 13, weight: .bold))
+                Image(systemName: Symbol.group).iconFont(13, .bold)
                 Text(verbatim: chipText)
                     .font(.ui(13.5, .bold))
                     .lineLimit(1)
@@ -123,7 +123,7 @@ private struct ChecklistRow: View {
                 case .done:
                     Circle().fill(Palette.ink)
                     Image(systemName: Symbol.check)
-                        .font(.system(size: 11, weight: .heavy))
+                        .font(.badgeIcon(11, .heavy))
                         .foregroundStyle(Palette.lime)
                 case .active:
                     Spinner(tint: Palette.ink).scaleEffect(0.8)
