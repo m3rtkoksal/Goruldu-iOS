@@ -106,6 +106,33 @@ final class StoryTests: XCTestCase {
         XCTAssertTrue(cover.spoken.contains(StoreLink.url.absoluteString))
     }
 
+    func testShareCoverNamesTheFirstAwardWinners() throws {
+        let report = try Fixture.report("lise-tayfa")
+        let open = ShareContent.make(card: .cover, report: report, roasts: [], hideNames: false)
+        XCTAssertEqual(open.lines.first?.title, L10n.tr("award.talker"))
+        XCTAssertEqual(open.lines.first?.text, report.talker.name)
+        XCTAssertEqual(open.lines.count, 1 + (report.slowReplier == nil ? 0 : 1) + (report.nightOwl == nil ? 0 : 1))
+        let hidden = ShareContent.make(card: .cover, report: report, roasts: [], hideNames: true)
+        XCTAssertEqual(hidden.lines.first?.text, Format.masked(report.talker.name))
+    }
+
+    func testShareImagesStayStorySized() throws {
+        let report = try Fixture.report("lise-tayfa")
+        let deck = ShareContent.deck(report: report, roasts: [], hideNames: false, premium: true, viewerName: "Zeynep")
+        for item in deck {
+            XCTAssertEqual(ShareCardView.canvasSize(for: item), ShareCardView.size)
+        }
+        let talkers = try XCTUnwrap(deck.first { $0.card == .talker })
+        let rows = ShareCardView.visibleRows(talkers)
+        XCTAssertLessThanOrEqual(rows.count, 5)
+        XCTAssertTrue(rows.contains { $0.name == "Zeynep" && $0.you })
+        let speed = try XCTUnwrap(deck.first { $0.card == .slowReplier })
+        XCTAssertLessThanOrEqual(ShareCardView.visibleRows(speed).count, 4)
+        let cast = try XCTUnwrap(deck.first { $0.card == .cast })
+        XCTAssertEqual(ShareCardView.visibleLines(cast).count, min(cast.lines.count, ShareCardView.lineLimit))
+        XCTAssertEqual(ShareCardView.hiddenLineCount(cast), max(0, cast.lines.count - ShareCardView.lineLimit))
+    }
+
     func testShareMessageNamesTheWinnerAndLinksTheStore() throws {
         let report = try Fixture.report("lise-tayfa")
         let open = ShareContent.make(card: .talker, report: report, roasts: [], hideNames: false)

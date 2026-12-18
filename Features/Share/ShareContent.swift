@@ -185,7 +185,8 @@ struct ShareContent: Equatable {
                     Stat(value: Format.number(report.totalMessages), caption: L10n.tr("cover.stat.messages")),
                     Stat(value: Format.number(report.participantCount), caption: L10n.tr("cover.stat.people")),
                     Stat(value: Format.number(report.activeDays), caption: L10n.tr("cover.stat.days")),
-                ]
+                ],
+                lines: coverTeasers(report, hideNames: hideNames)
             )
         case .talker:
             break
@@ -198,6 +199,17 @@ struct ShareContent: Equatable {
                 Format.percent($0.sharePercent)
             }
         )
+    }
+
+    /// The winners of the first three awards, as the cover page shows them.
+    static func coverTeasers(_ report: ChatReport, hideNames: Bool) -> [Line] {
+        func shown(_ name: String) -> String { hideNames ? Format.masked(name) : name }
+        var teasers = [(L10n.tr("award.talker"), report.talker.name)]
+        if let slow = report.slowReplier { teasers.append((L10n.tr("award.slowReplier"), slow.name)) }
+        if let owl = report.nightOwl { teasers.append((L10n.tr("award.nightOwl"), owl.name)) }
+        return teasers.enumerated().map { index, teaser in
+            Line(title: teaser.0, text: shown(teaser.1), id: index)
+        }
     }
 
     private static func rankRows(

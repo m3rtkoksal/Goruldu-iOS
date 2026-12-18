@@ -138,7 +138,7 @@ struct ShareView: View {
         .task(id: hidesNames) { render() }
     }
 
-    /// Every preview has the same 9:16 box; a taller image is scaled down inside it on its own colour.
+    /// Every image is a 9:16 story, so it fills the same 9:16 box at one scale.
     private func preview(_ item: ShareContent, width: CGFloat, height: CGFloat) -> some View {
         let natural = ShareCardView.canvasSize(for: item)
         let scale = min(width / natural.width, height / natural.height)
