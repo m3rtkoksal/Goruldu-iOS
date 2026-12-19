@@ -1248,13 +1248,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@d %2$@h"
+            "value" : "%1$@d %2$@h"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ g %2$@ sa"
+            "value" : "%1$@ g %2$@ sa"
           }
         }
       }
@@ -1265,13 +1265,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@h %2$@m"
+            "value" : "%1$@h %2$@m"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ sa %2$@ dk"
+            "value" : "%1$@ sa %2$@ dk"
           }
         }
       }

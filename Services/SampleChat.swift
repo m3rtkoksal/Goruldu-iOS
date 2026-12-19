@@ -17,7 +17,8 @@ enum SampleChat {
         language == "tr" ? "Lise Tayfa" : "High School Crew"
     }
 
-    /// Names shown on the welcome screen's fan cards.
+    /// Names shown on the welcome screen's fan cards, next to the sample's own numbers
+    /// (1,329 messages, 11h 20m average reply, 02:00 peak).
     static func cast(for language: String) -> Cast {
         language == "tr"
             ? Cast(talker: "Burak", slowReplier: "Deniz", nightOwl: "Can")

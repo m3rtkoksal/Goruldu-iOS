@@ -62,7 +62,7 @@ struct WelcomeView: View {
             FanCard(
                 label: L10n.tr("award.slowReplier"),
                 name: cast.slowReplier,
-                stat: Format.duration(minutes: 554),
+                stat: Format.duration(minutes: 680),
                 background: Palette.pink,
                 foreground: Palette.ink
             )
@@ -71,7 +71,7 @@ struct WelcomeView: View {
             FanCard(
                 label: L10n.tr("award.talker"),
                 name: cast.talker,
-                stat: L10n.tr("common.messages", Format.number(9_812)),
+                stat: L10n.tr("common.messages", Format.number(1_329)),
                 background: Palette.lime,
                 foreground: Palette.ink
             )
