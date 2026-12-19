@@ -32,30 +32,36 @@ struct ImportedChat: Sendable {
 enum ChatImporter {
     static let maxTextBytes = 50 * 1_024 * 1_024
     static let maxArchiveBytes = 400 * 1_024 * 1_024
-    static let sampleTitle = "Lise Tayfa"
+    static var sampleTitle: String { SampleChat.title(for: LanguageStore.shared.code) }
 
     static func load(_ request: ImportRequest, fallbackTitle: String) async throws -> ChatReport {
         try await loadImported(request, fallbackTitle: fallbackTitle).report
     }
 
     static func loadImported(_ request: ImportRequest, fallbackTitle: String) async throws -> ImportedChat {
-        try await Task.detached(priority: .userInitiated) {
-            try loadImportedSync(request, fallbackTitle: fallbackTitle)
+        let language = LanguageStore.shared.code
+        return try await Task.detached(priority: .userInitiated) {
+            try loadImportedSync(request, fallbackTitle: fallbackTitle, language: language)
         }.value
     }
 
-    static func loadSync(_ request: ImportRequest, fallbackTitle: String) throws -> ChatReport {
-        try loadImportedSync(request, fallbackTitle: fallbackTitle).report
+    static func loadSync(
+        _ request: ImportRequest, fallbackTitle: String, language: String = LanguageStore.shared.code
+    ) throws -> ChatReport {
+        try loadImportedSync(request, fallbackTitle: fallbackTitle, language: language).report
     }
 
-    static func loadImportedSync(_ request: ImportRequest, fallbackTitle: String) throws -> ImportedChat {
+    /// `language` picks the bundled sample chat; files ignore it.
+    static func loadImportedSync(
+        _ request: ImportRequest, fallbackTitle: String, language: String = LanguageStore.shared.code
+    ) throws -> ImportedChat {
         let source: (data: Data, title: String)
         switch request {
         case .sample:
-            guard let url = Bundle.main.url(forResource: "lise-tayfa", withExtension: "txt"),
+            guard let url = Bundle.main.url(forResource: SampleChat.resource(for: language), withExtension: "txt"),
                   let data = try? Data(contentsOf: url)
             else { throw ImportFailure.unreadable }
-            source = (data, sampleTitle)
+            source = (data, SampleChat.title(for: language))
         case .file(let url):
             source = try read(url)
         }
