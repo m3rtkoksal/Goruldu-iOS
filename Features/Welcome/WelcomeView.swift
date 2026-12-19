@@ -57,11 +57,12 @@ struct WelcomeView: View {
     }
 
     private var fan: some View {
-        ZStack {
+        let cast = SampleChat.cast(for: LanguageStore.shared.code)
+        return ZStack {
             FanCard(
                 label: L10n.tr("award.slowReplier"),
-                name: "Deniz",
-                stat: Format.duration(minutes: 554),
+                name: cast.slowReplier,
+                stat: Format.duration(minutes: 680),
                 background: Palette.pink,
                 foreground: Palette.ink
             )
@@ -69,8 +70,8 @@ struct WelcomeView: View {
             .offset(x: -102, y: 18)
             FanCard(
                 label: L10n.tr("award.talker"),
-                name: "Burak",
-                stat: L10n.tr("common.messages", Format.number(9_812)),
+                name: cast.talker,
+                stat: L10n.tr("common.messages", Format.number(1_329)),
                 background: Palette.lime,
                 foreground: Palette.ink
             )
@@ -78,7 +79,7 @@ struct WelcomeView: View {
             .offset(x: 102, y: 18)
             FanCard(
                 label: L10n.tr("award.nightOwl"),
-                name: "Can",
+                name: cast.nightOwl,
                 stat: Format.clock(hour: 2),
                 background: Palette.blue,
                 foreground: .white
