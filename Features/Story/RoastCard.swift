@@ -118,7 +118,7 @@ struct RoastCard: View {
             if let button {
                 Button(action: button.action) {
                     HStack(spacing: 8) {
-                        Image(systemName: button.symbol).font(.system(size: 14, weight: .bold))
+                        Image(systemName: button.symbol).iconFont(14, .bold)
                         Text(verbatim: button.title).font(.ui(15, .bold))
                     }
                     .foregroundStyle(Palette.ink)

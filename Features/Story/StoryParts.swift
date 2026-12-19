@@ -7,7 +7,7 @@ struct Eyebrow: View {
     var body: some View {
         HStack(spacing: 7) {
             if let symbol {
-                Image(systemName: symbol).font(.system(size: 13, weight: .bold))
+                Image(systemName: symbol).iconFont(13, .bold)
             }
             Text(verbatim: text)
                 .labelStyle(13, tracking: 0.07)
@@ -152,7 +152,7 @@ struct LockedButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: Symbol.lock).font(.system(size: 14, weight: .bold))
+                Image(systemName: Symbol.lock).iconFont(14, .bold)
                 Text(verbatim: title)
                     .font(.ui(15, .bold))
                     .lineLimit(1)

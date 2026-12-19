@@ -114,7 +114,7 @@ struct ShareView: View {
                             if saveState == .saving {
                                 Spinner(tint: Palette.paper)
                             } else {
-                                Image(systemName: Symbol.download).font(.system(size: 16, weight: .bold))
+                                Image(systemName: Symbol.download).iconFont(16, .bold)
                                 Text(verbatim: items.count > 1
                                     ? L10n.tr("share.saveAll", Format.number(items.count))
                                     : L10n.tr("share.save"))
@@ -138,7 +138,7 @@ struct ShareView: View {
         .task(id: hidesNames) { render() }
     }
 
-    /// Every preview has the same 9:16 box; a taller image is scaled down inside it on its own colour.
+    /// Every image is a 9:16 story, so it fills the same 9:16 box at one scale.
     private func preview(_ item: ShareContent, width: CGFloat, height: CGFloat) -> some View {
         let natural = ShareCardView.canvasSize(for: item)
         let scale = min(width / natural.width, height / natural.height)
@@ -176,7 +176,7 @@ struct ShareView: View {
                 message: Text(verbatim: items[index].invite)
             ) {
                 HStack(spacing: 8) {
-                    Image(systemName: Symbol.upload).font(.system(size: 16, weight: .bold))
+                    Image(systemName: Symbol.upload).iconFont(16, .bold)
                     Text(verbatim: label)
                 }
             }

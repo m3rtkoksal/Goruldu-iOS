@@ -11,19 +11,31 @@ struct ShareCardView: View {
     private var theme: StoryTheme { StoryTheme.theme(for: content.card) }
 
     static func canvasSize(for content: ShareContent) -> CGSize {
-        CGSize(width: width, height: height(for: content))
+        size
     }
 
-    /// Tall enough for the podium and every row. A short card stays a 9:16 story.
-    static func height(for content: ShareContent) -> CGFloat {
-        var used: CGFloat = 200
-        used += CGFloat(content.stats.count) * 52
-        if content.rows.count >= 2, content.card != .cover { used += 150 }
-        used += CGFloat(content.rows.count) * 40
-        used += CGFloat(content.lines.count) * 88
-        if content.card == .slowReplier, !content.name.isEmpty { used += 52 }
-        if content.lines.isEmpty, content.rows.isEmpty, content.stats.isEmpty { used += 220 }
-        return max(640, used)
+    /// Every image is a 9:16 story, so long lists are cut to what fits instead of stretching the
+    /// card. The viewer's own row is kept, as on the story page.
+    static func visibleRows(_ content: ShareContent) -> [ShareContent.Row] {
+        let hasStrip = content.card == .slowReplier && !content.name.isEmpty
+        let limit = hasStrip ? 4 : 5
+        guard content.rows.count > limit else { return content.rows }
+        var rows = Array(content.rows.prefix(limit))
+        if let you = content.rows.dropFirst(limit).first(where: \.you) {
+            rows[limit - 1] = you
+        }
+        return rows
+    }
+
+    static let lineLimit = 4
+
+    static func visibleLines(_ content: ShareContent) -> [ShareContent.Line] {
+        Array(content.lines.prefix(lineLimit))
+    }
+
+    /// How many lines did not fit, said under the list so the image does not look complete.
+    static func hiddenLineCount(_ content: ShareContent) -> Int {
+        max(0, content.lines.count - lineLimit)
     }
 
     var body: some View {
@@ -37,7 +49,8 @@ struct ShareCardView: View {
             footer
         }
         .padding(20)
-        .frame(width: Self.width, height: Self.height(for: content), alignment: .topLeading)
+        .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+        .clipped()
         .background(theme.background)
         .foregroundStyle(theme.foreground)
         .dynamicTypeSize(.large)
@@ -60,7 +73,7 @@ struct ShareCardView: View {
                 podium
             }
             if !content.rows.isEmpty {
-                rankList(content.rows)
+                rankList(Self.visibleRows(content))
             }
             if content.card == .slowReplier, !content.name.isEmpty {
                 lastPlace
@@ -92,25 +105,64 @@ struct ShareCardView: View {
         }
     }
 
+    /// The cover as the story shows it: the group, three numbers and the first award winners.
     private var cover: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 14) {
             Text(verbatim: content.name)
                 .font(.display(content.name.count > 18 ? 34 : 56))
                 .lineLimit(3)
                 .minimumScaleFactor(0.6)
-            ForEach(Array(content.stats.enumerated()), id: \.offset) { _, stat in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: stat.value)
-                        .displayStyle(32, tracking: -0.04)
-                    Text(verbatim: stat.caption)
-                        .font(.ui(15, .bold))
-                        .opacity(0.78)
+            Rectangle().fill(theme.foreground).frame(height: 2)
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(Array(content.stats.enumerated()), id: \.offset) { _, stat in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: stat.value)
+                            .displayStyle(28, tracking: -0.04)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        Text(verbatim: stat.caption)
+                            .labelStyle(11, tracking: 0.06)
+                            .opacity(0.78)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            }
+            if !content.lines.isEmpty {
+                Text(verbatim: L10n.tr("cover.teaser"))
+                    .labelStyle(12, tracking: 0.07)
+                    .opacity(0.84)
+                    .padding(.top, 6)
+                VStack(spacing: 8) {
+                    ForEach(Self.visibleLines(content)) { teaser in
+                        coverChip(teaser)
+                            .rotationEffect(.degrees([-3, 3, -2][teaser.id % 3]))
+                            .frame(maxWidth: .infinity, alignment: teaser.id == 1 ? .trailing : .leading)
+                            .padding(.leading, teaser.id == 2 ? 20 : 0)
+                    }
+                }
             }
         }
         .padding(.top, 8)
+    }
+
+    private func coverChip(_ teaser: ShareContent.Line) -> some View {
+        let backgrounds = [Palette.lime, Palette.pink, Palette.paper]
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: teaser.title)
+                .labelStyle(11, tracking: 0.06)
+                .lineLimit(1)
+                .fixedSize()
+            Text(verbatim: teaser.text)
+                .displayStyle(22)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(backgrounds[teaser.id % backgrounds.count], in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var podiumSlots: [MedalPodium.Slot] {
@@ -177,28 +229,33 @@ struct ShareCardView: View {
 
     private var lineList: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(content.lines) { line in
+            ForEach(Self.visibleLines(content)) { line in
                 VStack(alignment: .leading, spacing: 3) {
                     if !line.title.isEmpty {
                         Text(verbatim: line.title)
                             .font(.ui(14, .bold))
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(1)
                     }
                     if !line.text.isEmpty {
                         Text(verbatim: line.text)
                             .font(.ui(15, .bold))
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3)
                     }
                     if !line.note.isEmpty {
                         Text(verbatim: line.note)
                             .font(.ui(13))
                             .opacity(0.8)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(2)
                     }
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(theme.foreground.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            if Self.hiddenLineCount(content) > 0 {
+                Text(verbatim: L10n.tr("share.more", Format.number(Self.hiddenLineCount(content))))
+                    .font(.ui(13, .bold))
+                    .opacity(0.8)
             }
         }
     }

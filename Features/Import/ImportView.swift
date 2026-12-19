@@ -21,7 +21,7 @@ struct ImportView: View {
                         showsPicker = true
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: Symbol.retry).font(.system(size: 16, weight: .bold))
+                            Image(systemName: Symbol.retry).iconFont(16, .bold)
                             Text(verbatim: L10n.tr("import.error.pickAnother"))
                         }
                     }
@@ -78,7 +78,7 @@ struct ImportView: View {
             } label: {
                 VStack(spacing: 4) {
                     Image(systemName: Symbol.file)
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.badgeIcon(22, .semibold))
                         .foregroundStyle(Palette.ink)
                         .frame(width: 54, height: 54)
                         .background(Palette.lime, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -108,7 +108,7 @@ struct ImportView: View {
 
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: Symbol.shield)
-                    .font(.system(size: 14, weight: .semibold))
+                    .iconFont(14, .semibold)
                     .foregroundStyle(Palette.lime)
                     .padding(.top, 1)
                 Text(verbatim: L10n.tr("import.privacy"))
@@ -128,7 +128,7 @@ private struct ImportProblemCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Image(systemName: Symbol.alert)
-                .font(.system(size: 22, weight: .semibold))
+                .font(.badgeIcon(22, .semibold))
                 .foregroundStyle(Palette.ink)
                 .frame(width: 52, height: 52)
                 .background(Palette.pink, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -145,7 +145,7 @@ private struct ImportProblemCard: View {
                 .padding(.top, 10)
             if let fileName = problem.fileName {
                 HStack(spacing: 8) {
-                    Image(systemName: Symbol.file).font(.system(size: 13, weight: .semibold))
+                    Image(systemName: Symbol.file).iconFont(13, .semibold)
                     Text(verbatim: fileName)
                         .font(.ui(13.5, .semibold))
                         .lineLimit(1)

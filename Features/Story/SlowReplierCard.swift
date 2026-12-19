@@ -134,7 +134,7 @@ struct SlowReplierCard: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
 
             HStack(spacing: 6) {
-                Image(systemName: Symbol.clock).font(.system(size: 11, weight: .bold))
+                Image(systemName: Symbol.clock).iconFont(11, .bold)
                 Text(verbatim: L10n.tr("slow.gap", Format.duration(minutes: slow.avgReplyMinutes)))
                     .labelStyle(12, tracking: 0.05)
                     .lineLimit(1)
