@@ -1,3 +1,9 @@
+# App Store preview footage (Turkish and English), recorded on an iPhone 16 Pro Max class simulator.
+# Local run on a Mac: scripts/record-preview.sh does the same steps and writes
+# Marketing/app-store/preview-raw/tr.mov and en.mov; commit and push them to this branch.
+# How it is driven: a Debug build launched with `-previewDemo YES` (App/PreviewDemo.swift) waits
+# 2.4 s on the welcome screen, opens the bundled sample chat, picks the first person, then turns
+# 5 story cards every 2.6 s. Language comes from `-goruldu.language tr|en`. Never merged to main.
 name: App Store önizleme kaydı
 
 on:
