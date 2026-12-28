@@ -1,0 +1,75 @@
+name: App Store önizleme kaydı
+
+on:
+  push:
+    branches: [onizleme-kaydi]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    name: Simülatör kaydı
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+      - name: Simülatör
+        run: |
+          xcrun simctl list devices available iPhone
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          pick = None
+          for rt, devs in d.items():
+              if 'iOS-18' not in rt: continue
+              for x in devs:
+                  if x.get('isAvailable') and 'Pro Max' in x['name']:
+                      k = (rt, x['name'])
+                      if pick is None or k > pick[0]: pick = (k, x['udid'])
+          print(pick[1] if pick else '')
+          ")
+          test -n "$UDID"
+          echo "SIM=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+      - name: Derle
+        run: |
+          set -o pipefail
+          xcodebuild build -project Goruldu.xcodeproj -scheme Goruldu -configuration Debug \
+            -destination "id=$SIM" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO | tail -5
+          APP=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/*.app | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          /usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist"
+      - name: Kaydet
+        run: |
+          mkdir -p out
+          BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          for L in tr en; do
+            xcrun simctl uninstall "$SIM" "$BID" || true
+            xcrun simctl install "$SIM" "$APP"
+            if [ "$L" = tr ]; then LOC=tr_TR; else LOC=en_US; fi
+            xcrun simctl launch "$SIM" "$BID" -previewDemo YES -goruldu.language "$L" -AppleLanguages "($L)" -AppleLocale "$LOC"
+            sleep 6
+            xcrun simctl terminate "$SIM" "$BID" || true
+            xcrun simctl uninstall "$SIM" "$BID" || true
+            xcrun simctl install "$SIM" "$APP"
+            xcrun simctl io "$SIM" recordVideo --codec=h264 --force "out/$L.mov" &
+            REC=$!
+            sleep 2
+            xcrun simctl launch "$SIM" "$BID" -previewDemo YES -goruldu.language "$L" -AppleLanguages "($L)" -AppleLocale "$LOC"
+            sleep 26
+            kill -INT $REC
+            wait $REC || true
+            xcrun simctl io "$SIM" screenshot "out/$L-end.png"
+            xcrun simctl terminate "$SIM" "$BID" || true
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onizleme-kaydi
+          path: out

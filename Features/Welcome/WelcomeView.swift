@@ -14,6 +14,14 @@ struct WelcomeView: View {
         .padding(.top, 8)
         .padding(.bottom, 6)
         .background(Palette.ink.ignoresSafeArea())
+        #if DEBUG
+        .task {
+            guard PreviewDemo.isOn else { return }
+            // Recording autopilot: the sleep only fails on cancel, when nothing should happen.
+            do { try await Task.sleep(for: .seconds(2.4)) } catch { return }
+            model.startImport(.sample)
+        }
+        #endif
     }
 
     private func content(fanScale: CGFloat) -> some View {

@@ -54,6 +54,13 @@ struct WhoView: View {
         .onAppear {
             if selected.isEmpty { selected = report.participants.first?.name ?? "" }
         }
+        #if DEBUG
+        .task {
+            guard PreviewDemo.isOn else { return }
+            do { try await Task.sleep(for: .seconds(1.4)) } catch { return }
+            model.finishImport(viewerName: pickedName(in: report))
+        }
+        #endif
     }
 
     private func pickedName(in report: ChatReport) -> String {

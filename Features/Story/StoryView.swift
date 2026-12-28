@@ -93,6 +93,15 @@ struct StoryView: View {
             askForReviewIfDue(index: reached, cards: cards)
         }
         .onAppear { startRoastLoad() }
+        #if DEBUG
+        .task {
+            guard PreviewDemo.isOn else { return }
+            for _ in 0..<PreviewDemo.pages {
+                do { try await Task.sleep(for: .seconds(PreviewDemo.pageSeconds)) } catch { return }
+                turn(1, count: cards.count)
+            }
+        }
+        #endif
         .onChange(of: premium.isPremium) { _, unlocked in
             guard unlocked else { return }
             let next = StoryCard.cards(for: report, premium: true)
