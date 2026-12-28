@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -69,7 +69,12 @@ jobs:
             xcrun simctl terminate "$SIM" "$BID" || true
           done
           ls -la out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: onizleme-kaydi
-          path: out
+      - name: Kaydı dala ekle
+        run: |
+          mkdir -p Marketing/app-store/preview-raw
+          cp out/* Marketing/app-store/preview-raw/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Marketing/app-store/preview-raw
+          git commit -m "Simülatör kaydı"
+          git push origin HEAD:onizleme-kaydi
